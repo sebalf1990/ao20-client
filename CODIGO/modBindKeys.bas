@@ -92,6 +92,7 @@ Public Enum e_KeyAction
     eHKey18 = 52
     eHKey19 = 53
     eHKey20 = 54
+    eToggleAutoCombat = 55 ' AO20: 41-54 son binds propios (viewport y hotkeys 11-20); el oficial usa 41
     [eMaxBinds]
 End Enum
 
@@ -457,6 +458,14 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
             Call frmOpciones.ToggleSoundEffects
         Case BindKeys(eToggleMusic).KeyCode
             Call frmOpciones.ToggleMusic
+        Case BindKeys(e_KeyAction.eToggleAutoCombat).keyCode
+            If UserStats.estado = 1 Then
+                With FontTypes(FontTypeNames.FONTTYPE_INFO)
+                    Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
+                End With
+                Exit Function
+            End If
+            Call WriteToggleAutoCombat
         Case Else
             Accionar = False
             Exit Function

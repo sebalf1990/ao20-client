@@ -27,6 +27,17 @@ Begin VB.Form frmCustomKeys
       BackColor       =   &H00FFFFFF&
       ForeColor       =   &H00000000&
       Height          =   300
+      Index           =   54
+      Left            =   195
+      Locked          =   -1  'True
+      TabIndex        =   119
+      Top             =   10845
+      Width           =   1770
+   End
+   Begin VB.TextBox txConfig 
+      BackColor       =   &H00FFFFFF&
+      ForeColor       =   &H00000000&
+      Height          =   300
       Index           =   39
       Left            =   4155
       Locked          =   -1  'True
@@ -610,6 +621,18 @@ Begin VB.Form frmCustomKeys
          Top             =   240
          Width           =   1215
       End
+   End
+   Begin VB.Label lblSalirDel 
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "Accion automática contra NPC"
+      ForeColor       =   &H00000000&
+      Height          =   195
+      Index           =   37
+      Left            =   195
+      TabIndex        =   120
+      Top             =   10620
+      Width           =   2160
    End
    Begin VB.Label lblSalirDel 
       AutoSize        =   -1  'True
@@ -1580,6 +1603,7 @@ Private Sub Form_Load()
     lblSalirDel(34).Caption = JsonLanguage.Item("MENSAJE_533") ' Acción Click 2
     lblSalirDel(35).Caption = JsonLanguage.Item("MENSAJE_534") ' (Clan) Llamada de Clan
     lblSalirDel(36).Caption = JsonLanguage.Item("MENSAJE_535") ' (Clan) Marca de Clan
+    lblSalirDel(37).Caption = JsonLanguage.Item("LBL_TOGGLE_AUTO_COMBAT")
     cmdAccion(0).Caption = JsonLanguage.Item("MENSAJE_536") ' Guardar
     lblHotKeys(22).Caption = JsonLanguage.Item("MENSAJE_537") ' HotKeys
     Option1.Caption = JsonLanguage.Item("MENSAJE_538") ' Clásica

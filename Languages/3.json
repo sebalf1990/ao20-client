@@ -793,5 +793,6 @@
   "BOTON_REPORTAR_BUG_WEB" : "Reportar bug (web)",
   "CRAFTEO_ITEM_CON_ELEMENTO" : "Você não pode usar objetos com elemento na mesa de criação.",
   "MENSAJE_MAPA_ENTREGA": "Mapa de entrega: ",
-  "MENSAJE_ENTREGAR_A": "Entregar a: "
+  "MENSAJE_ENTREGAR_A": "Entregar a: ",
+  "LBL_TOGGLE_AUTO_COMBAT": "Combate automático"
 }

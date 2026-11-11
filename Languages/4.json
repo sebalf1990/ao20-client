@@ -793,5 +793,6 @@
   "BOTON_REPORTAR_BUG_WEB" : "Signaler un bug (web)",
   "CRAFTEO_ITEM_CON_ELEMENTO" : "Vous ne pouvez pas utiliser d'objets élémentaires sur la table d'artisanat.",
   "MENSAJE_MAPA_ENTREGA": "Carte de livraison : ",
-  "MENSAJE_ENTREGAR_A": "Livrer à : "
+  "MENSAJE_ENTREGAR_A": "Livrer à : ",
+  "LBL_TOGGLE_AUTO_COMBAT": "Combat automatique"
 }
