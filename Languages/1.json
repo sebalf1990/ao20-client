@@ -792,5 +792,7 @@
     "CAPTION_CARD_VIEWER" : "Visor de cartas",
     "TOOLTIP_DISCORD" : "Discord de la comunidad",
     "BOTON_REPORTAR_BUG_WEB" : "Reportar bug (web)",
-    "CRAFTEO_ITEM_CON_ELEMENTO" : "No podés usar objetos con elemento en la mesa de crafteo."
+    "CRAFTEO_ITEM_CON_ELEMENTO" : "No podés usar objetos con elemento en la mesa de crafteo.",
+    "MENSAJE_MAPA_ENTREGA" : "Mapa de entrega: ",
+    "MENSAJE_ENTREGAR_A" : "Entregar a: "
 }
