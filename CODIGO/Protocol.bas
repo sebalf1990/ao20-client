@@ -5297,6 +5297,7 @@ Private Sub HandleQuestDetails()
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 12
         subelemento.SubItems(3) = 0
+        subelemento.SubItems(4) = "typeObj"
     End If
     tmplong = Reader.ReadInt32
     If tmplong <> 0 Then
@@ -5304,6 +5305,7 @@ Private Sub HandleQuestDetails()
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 608
         subelemento.SubItems(3) = 1
+        subelemento.SubItems(4) = "typeObj"
     End If
     tmpByte = Reader.ReadInt8 'reward objs
     If tmpByte Then
