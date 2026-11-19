@@ -794,5 +794,6 @@
   "CRAFTEO_ITEM_CON_ELEMENTO" : "Non puoi usare oggetti con elemento sul tavolo da lavoro.",
   "MENSAJE_MAPA_ENTREGA": "Mappa di consegna: ",
   "MENSAJE_ENTREGAR_A": "Consegnare a: ",
-  "LBL_TOGGLE_AUTO_COMBAT": "Combattimento automatico"
+  "LBL_TOGGLE_AUTO_COMBAT": "Combattimento automatico (NPC)",
+  "MENSAJE_AUTOCOMBATE_ACTIVO": "[COMBATTIMENTO AUTO ATTIVO]"
 }

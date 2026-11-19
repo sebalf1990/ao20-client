@@ -794,5 +794,6 @@
   "CRAFTEO_ITEM_CON_ELEMENTO" : "Você não pode usar objetos com elemento na mesa de criação.",
   "MENSAJE_MAPA_ENTREGA": "Mapa de entrega: ",
   "MENSAJE_ENTREGAR_A": "Entregar a: ",
-  "LBL_TOGGLE_AUTO_COMBAT": "Combate automático"
+  "LBL_TOGGLE_AUTO_COMBAT": "Combate automático (NPC)",
+  "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ATIVO]"
 }

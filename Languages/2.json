@@ -794,5 +794,6 @@
     "CRAFTEO_ITEM_CON_ELEMENTO" : "You can't use elemental items on the crafting table.",
     "MENSAJE_MAPA_ENTREGA": "Delivery map: ",
     "MENSAJE_ENTREGAR_A": "Deliver to: ",
-    "LBL_TOGGLE_AUTO_COMBAT": "Auto combat"
+    "LBL_TOGGLE_AUTO_COMBAT": "Auto combat (NPC)",
+    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTO-COMBAT ON]"
 }

@@ -794,5 +794,6 @@
   "CRAFTEO_ITEM_CON_ELEMENTO" : "Vous ne pouvez pas utiliser d'objets élémentaires sur la table d'artisanat.",
   "MENSAJE_MAPA_ENTREGA": "Carte de livraison : ",
   "MENSAJE_ENTREGAR_A": "Livrer à : ",
-  "LBL_TOGGLE_AUTO_COMBAT": "Combat automatique"
+  "LBL_TOGGLE_AUTO_COMBAT": "Combat automatique (NPC)",
+  "MENSAJE_AUTOCOMBATE_ACTIVO": "[COMBAT AUTO ACTIF]"
 }
