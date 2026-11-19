@@ -31,6 +31,7 @@ Public Const hotkey_arrow_posy = 10
 Public Const hotkey_render2_posY = 79
 Public Const GRH_HOTKEY_ARROW_HIDE = 19204
 Public Const GRH_HOTKEY_ARROW_SHOW = 19205
+Public Const HOTKEY_SLOT_SIZE = 32
 Public Sub RenderWalkableMapLayers(ByVal minX As Integer, ByVal maxX As Integer, _
                                    ByVal minY As Integer, ByVal maxY As Integer, _
                                    ByVal startX As Integer, ByVal startY As Integer)
@@ -575,6 +576,7 @@ Sub RenderScreen(ByVal center_x As Integer, _
         If HideHotkeys Then
             Call Draw_GrhIndex(GRH_HOTKEY_ARROW_SHOW, g_viewport_logical_left + ArrowPos.x, ArrowPos.y)
         Else
+            Call EnsureHotkeyLabels
             For i = 0 To 9
                 Call DrawHotkey(i, g_viewport_logical_left + i * 36 + hotkey_render_posX, g_viewport_logical_top + g_viewport_logical_height - hotkey_render_posY)
             Next
@@ -822,14 +824,8 @@ Private Sub DrawHotkey(ByVal HkIndex As Integer, ByVal PosX As Integer, ByVal Po
             Call Draw_GrhIndex(HechizoData(HotkeyList(HkIndex).Index).IconoIndex, PosX, PosY)
         End If
     End If
-    Dim HkKeyAction As Integer
-    If HkIndex < 10 Then
-        HkKeyAction = e_KeyAction.eHKey1 + HkIndex
-    Else
-        HkKeyAction = e_KeyAction.eHKey11 + (HkIndex - 10)
-    End If
-    If LenB(BindKeys(HkKeyAction).Name) > 0 Then
-        Call Engine_Text_Render(BindKeys(HkKeyAction).Name, PosX + 2, PosY + 26, COLOR_WHITE, 1, True)
+    If LenB(HotkeyLabels(HkIndex)) <> 0 Then
+        Call Engine_Text_Render(HotkeyLabels(HkIndex), PosX + (HOTKEY_SLOT_SIZE - HotkeyLabelWidths(HkIndex)) \ 2, PosY + 26, COLOR_WHITE, 1, False)
     End If
 End Sub
 
