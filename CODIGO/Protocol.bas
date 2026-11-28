@@ -2777,8 +2777,7 @@ Private Sub HandleObjectCreate()
         End If
     End If
     If ObjData(ObjIndex).CreaParticulaPiso <> 0 Then
-        MapData(x, y).particle_group = 0
-        General_Particle_Create ObjData(ObjIndex).CreaParticulaPiso, x, y, -1
+        Call Graficos_Particulas.EnsureFloorParticle(ObjData(ObjIndex).CreaParticulaPiso, x, y)
     End If
     Exit Sub
 HandleObjectCreate_Err:
@@ -2815,11 +2814,11 @@ Private Sub HandleObjectDelete()
         MapData(x, y).luz.Rango = 0
         ' LucesCuadradas.Light_Render_All
     End If
-    MapData(x, y).ObjGrh.GrhIndex = 0
-    MapData(x, y).OBJInfo.ObjIndex = 0
     If ObjData(MapData(x, y).OBJInfo.ObjIndex).CreaParticulaPiso <> 0 Then
-        Graficos_Particulas.Particle_Group_Remove (MapData(x, y).particle_group)
+        Call Graficos_Particulas.Particle_Group_Remove(MapData(x, y).particle_group)
     End If
+    MapData(x, y).ObjGrh.grhIndex = 0
+    MapData(x, y).OBJInfo.ObjIndex = 0
     Exit Sub
 HandleObjectDelete_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleObjectDelete", Erl)
