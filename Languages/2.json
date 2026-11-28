@@ -801,9 +801,9 @@
     "FOGATA_TODO_LISTO": "All done, collect your food",
     "FOGATA_SIN_COCCION": "Drop raw food and press Cook",
     "FOGATA_CONFIRMAR_APAGAR": "Put out the campfire? Anything cooking will be lost.",
-    "FOGATA_CASILLERO_CARBON": "Coal",
-    "FOGATA_CASILLERO_INGREDIENTE": "Ingredient",
-    "FOGATA_CASILLERO_SALIDA": "Output",
+    "FOGATA_CASILLERO_COMBUSTIBLE": "Stoke",
+    "FOGATA_CASILLERO_INGREDIENTE": "Raw",
+    "FOGATA_CASILLERO_SALIDA": "Cooked",
     "FOGATA_SALIDA_OCUPADA": "There's other food at the campfire. Collect it first.",
     "FOGATA_POR_COCINAR": "waiting to cook"
 }
