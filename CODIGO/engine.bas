@@ -1419,7 +1419,10 @@ Sub Char_Render(ByVal charindex As Long, ByVal PixelOffsetX As Integer, ByVal Pi
             End If
             If .scrollDirectionX = 0 And .scrollDirectionY = 0 Then
                 .Moving = False
-                .Idle = True                 ' marcar intención de idle (el guard de arriba decide animación/estético)
+                ' Si hay un ataque en curso, no pasar a idle: lo hace el bloque de AnimatingBody al terminar la animación
+                If .AnimatingBody = 0 Then
+                    .Idle = True             ' marcar intención de idle (el guard de arriba decide animación/estático)
+                End If
             End If
         ElseIf .TranslationActive Then
             Dim ElapsedTime        As Long

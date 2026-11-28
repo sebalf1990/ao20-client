@@ -3227,8 +3227,6 @@ Private Sub HandleCharAtaca()
     Dim danio       As Long
     Dim AnimAttack  As Integer
     Dim AnimAttack2 As Integer
-    Dim oldWalk     As Grh
-    Dim keepStart   As Long
 
     NpcIndex = Reader.ReadInt16()
     VictimIndex = Reader.ReadInt16()
@@ -3289,17 +3287,11 @@ Private Sub HandleCharAtaca()
 
         ' --- resto de tu lógica igual ---
         If AnimAttack > 0 Then
-            oldWalk = .Body.Walk(.Heading)
             .AnimatingBody = AnimAttack
             .Idle = False
             .Body = BodyData(.AnimatingBody)
             .Body.Walk(.Heading).Loops = 0
-            If oldWalk.started > 0 And .Moving Then
-                keepStart = SyncGrhPhase(oldWalk, .Body.Walk(.Heading).GrhIndex)
-            Else
-                keepStart = FrameTime
-            End If
-            .Body.Walk(.Heading).started = keepStart
+            .Body.Walk(.Heading).started = FrameTime
             If Not .MovArmaEscudo Then
                 If .Arma.WeaponWalk(.Heading).GrhIndex <> 0 Then
                     .Arma.WeaponWalk(.Heading).Loops = 0
@@ -3318,17 +3310,11 @@ Private Sub HandleCharAtaca()
             End If
         End If
         If AnimAttack2 > 0 And IsAmphibianOverWater(NpcIndex) Then
-            oldWalk = .Body.Walk(.Heading)
             .AnimatingBody = AnimAttack2
             .Idle = False
             .Body = BodyData(.AnimatingBody)
             .Body.Walk(.Heading).Loops = 0
-            If oldWalk.started > 0 And .Moving Then
-                keepStart = SyncGrhPhase(oldWalk, .Body.Walk(.Heading).GrhIndex)
-            Else
-                keepStart = FrameTime
-            End If
-            .Body.Walk(.Heading).started = keepStart
+            .Body.Walk(.Heading).started = FrameTime
             If Not .MovArmaEscudo Then
                 If .Arma.WeaponWalk(.Heading).GrhIndex <> 0 Then
                     .Arma.WeaponWalk(.Heading).Loops = 0
