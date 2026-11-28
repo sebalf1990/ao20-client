@@ -2606,7 +2606,8 @@ End Sub
 Public Sub DrawInterfaceCampfire()
     On Error GoTo DrawInterfaceCampfire_Err
     If Not frmCampfire.InvCampfireUser.NeedsRedraw And Not frmCampfire.InvCampfireCoal.NeedsRedraw And Not frmCampfire.InvCampfireIngredient.NeedsRedraw _
-            And Not frmCampfire.InvCampfireOutput.NeedsRedraw Then Exit Sub
+            And Not frmCampfire.InvCampfireOutput.NeedsRedraw And Not frmCampfire.campfireNeedsRedraw Then Exit Sub
+    frmCampfire.campfireNeedsRedraw = False
     Dim InvRect As RECT
     InvRect.Left = 0
     InvRect.Top = 0
@@ -2622,6 +2623,8 @@ Public Sub DrawInterfaceCampfire()
     Call Engine_Text_Render(JsonLanguage.Item("FOGATA_CASILLERO_CARBON"), 85, 25, COLOR_WHITE)
     Call Engine_Text_Render(JsonLanguage.Item("FOGATA_CASILLERO_INGREDIENTE"), 10, 111, COLOR_WHITE)
     Call Engine_Text_Render(JsonLanguage.Item("FOGATA_CASILLERO_SALIDA"), 146, 111, COLOR_WHITE)
+    Call Engine_Text_Render(frmCampfire.campfireCookText, CAMPFIRE_TEXT_X, CAMPFIRE_TEXT_COOK_Y, COLOR_WHITE)
+    Call Engine_Text_Render(frmCampfire.campfireNextText, CAMPFIRE_TEXT_X, CAMPFIRE_TEXT_NEXT_Y, COLOR_WHITE)
     Call frmCampfire.InvCampfireUser.DrawDraggedItem
     Call frmCampfire.InvCampfireCoal.DrawDraggedItem
     Call frmCampfire.InvCampfireIngredient.DrawDraggedItem
@@ -3320,10 +3323,10 @@ Public Sub InitializeInventory()
     Set frmCampfire.InvCampfireCoal = New clsGrapchicalInventory
     Set frmCampfire.InvCampfireIngredient = New clsGrapchicalInventory
     Set frmCampfire.InvCampfireOutput = New clsGrapchicalInventory
-    Call frmCampfire.InvCampfireUser.Initialize(frmCampfire.interface, MAX_INVENTORY_SLOTS, 210, 0, 252, 0, 3, 3, True)
-    Call frmCampfire.InvCampfireCoal.Initialize(frmCampfire.interface, 1, 35, 35, CAMPFIRE_COAL_X, CAMPFIRE_COAL_Y, 3, 3, True)
-    Call frmCampfire.InvCampfireIngredient.Initialize(frmCampfire.interface, 1, 35, 35, CAMPFIRE_INGREDIENT_X, CAMPFIRE_INGREDIENT_Y, 3, 3, True)
-    Call frmCampfire.InvCampfireOutput.Initialize(frmCampfire.interface, 1, 35, 35, CAMPFIRE_OUTPUT_X, CAMPFIRE_OUTPUT_Y, 3, 3, True)
+    Call frmCampfire.InvCampfireUser.Initialize(frmCampfire.interface, MAX_INVENTORY_SLOTS, CAMPFIRE_USER_INV_WIDTH, 0, CAMPFIRE_USER_INV_X, 0, CAMPFIRE_SLOT_SPACING, CAMPFIRE_SLOT_SPACING, True)
+    Call frmCampfire.InvCampfireCoal.Initialize(frmCampfire.interface, CAMPFIRE_SLOT_COUNT, CAMPFIRE_SLOT_SIZE, CAMPFIRE_SLOT_SIZE, CAMPFIRE_COAL_X, CAMPFIRE_COAL_Y, CAMPFIRE_SLOT_SPACING, CAMPFIRE_SLOT_SPACING, True)
+    Call frmCampfire.InvCampfireIngredient.Initialize(frmCampfire.interface, CAMPFIRE_SLOT_COUNT, CAMPFIRE_SLOT_SIZE, CAMPFIRE_SLOT_SIZE, CAMPFIRE_INGREDIENT_X, CAMPFIRE_INGREDIENT_Y, CAMPFIRE_SLOT_SPACING, CAMPFIRE_SLOT_SPACING, True)
+    Call frmCampfire.InvCampfireOutput.Initialize(frmCampfire.interface, CAMPFIRE_SLOT_COUNT, CAMPFIRE_SLOT_SIZE, CAMPFIRE_SLOT_SIZE, CAMPFIRE_OUTPUT_X, CAMPFIRE_OUTPUT_Y, CAMPFIRE_SLOT_SPACING, CAMPFIRE_SLOT_SPACING, True)
 
     Call frmSkins.InvSkins.Initialize(frmSkins.interface, MAX_SKINSINVENTORY_SLOTS, 210, 0, 0, 0, 3, 3, False, , True)
 
