@@ -1093,7 +1093,6 @@ End Sub
 Public Sub CargarParticulasBinary()
     On Error GoTo CargarParticulasBinary_Err
     'Loads the Particles.ini file to the ComboBox
-    'Edited by Juan Martín Sotuyo Dodero to add speed and life
     Dim loopC      As Long
     Dim i          As Long
     Dim GrhListing As String
@@ -1101,6 +1100,9 @@ Public Sub CargarParticulasBinary()
     Dim ColorSet   As Long
     Dim temp       As Integer
     Dim Handle     As Integer
+    Dim fadeBlockSignature As Long
+    Dim fadeBlockVersion   As Integer
+    Dim fadeBlockCount     As Integer
     'Open files
     Handle = FreeFile()
     #If Compresion = 1 Then
@@ -1122,6 +1124,21 @@ Public Sub CargarParticulasBinary()
     For loopC = 1 To ParticulasTotales
         Get #n, , StreamData(loopC)
     Next loopC
+    'Bloque de desvanecimiento al final del archivo: si no existe, todas las particulas quedan con fade 0
+    ReDim StreamFade(1 To ParticulasTotales) As StreamFadeData
+    If Loc(n) < LOF(n) Then
+        Get #n, , fadeBlockSignature
+        If fadeBlockSignature = FADE_BLOCK_SIGNATURE Then
+            Get #n, , fadeBlockVersion
+            If fadeBlockVersion = FADE_BLOCK_VERSION Then
+                Get #n, , fadeBlockCount
+                For loopC = 1 To fadeBlockCount
+                    If loopC > ParticulasTotales Then Exit For
+                    Get #n, , StreamFade(loopC)
+                Next loopC
+            End If
+        End If
+    End If
     Close #n
     Exit Sub
     ParticulasTotales = val(General_Var_Get(StreamFile, "INIT", "Total"))

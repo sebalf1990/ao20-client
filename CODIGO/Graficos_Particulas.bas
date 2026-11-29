@@ -55,6 +55,9 @@ Public Type Particle
     grh_resize As Boolean
     grh_resizex As Integer
     grh_resizey As Integer
+    life_total As Long
+    fade_in As Byte
+    fade_out As Byte
 End Type
 
 ' PARTICULAS
@@ -169,6 +172,19 @@ Private m_MeteoStreamId                As Long
 Private m_MeteoFitWidth                As Long
 Private m_MeteoFitHeight               As Long
 
+'Desvanecimiento de particulas: bloque opcional al final de particles.ind (lo genera el editor)
+Public Const FADE_BLOCK_SIGNATURE  As Long = &H45444146
+Public Const FADE_BLOCK_VERSION    As Integer = 1
+Public Const MAX_FADE_PERCENT      As Single = 100
+Public Const PARTICLE_ALPHA_OPAQUE As Byte = 255
+
+Public Type StreamFadeData
+    fade_in  As Byte
+    fade_out As Byte
+End Type
+
+Public StreamFade() As StreamFadeData
+
 ' FIN - PARTICULAS
 Public Function Particle_Group_Create(ByVal map_x As Integer, _
                                       ByVal map_y As Integer, _
@@ -217,6 +233,23 @@ Particle_Group_Create_Err:
     Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.Particle_Group_Create", Erl)
     Resume Next
 End Function
+
+Public Sub Particle_Group_Set_Fade(ByVal particle_group_index As Long, ByVal fadeInPercent As Byte, ByVal fadeOutPercent As Byte)
+    On Error GoTo Particle_Group_Set_Fade_Err
+
+    Dim particleIndex As Long
+
+    If Not Particle_Group_Check(particle_group_index) Then Exit Sub
+
+    For particleIndex = 1 To particle_group_list(particle_group_index).particle_count
+        particle_group_list(particle_group_index).particle_stream(particleIndex).fade_in = fadeInPercent
+        particle_group_list(particle_group_index).particle_stream(particleIndex).fade_out = fadeOutPercent
+    Next particleIndex
+    Exit Sub
+
+Particle_Group_Set_Fade_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.Particle_Group_Set_Fade", Erl)
+End Sub
 
 Public Function Particle_Group_Remove(ByVal particle_group_index As Long) As Boolean
     'Make sure it's a legal index
@@ -679,6 +712,7 @@ Public Sub Particle_Render(ByRef temp_particle As Particle, _
             temp_particle.vector_y = RandomNumber(vecy1, vecy2)
             temp_particle.angle = angle
             temp_particle.alive_counter = RandomNumber(life1, life2)
+            temp_particle.life_total = temp_particle.alive_counter
             temp_particle.friction = fric
             particle_group_list(particle_group_index).PartCountLive = particle_group_list(particle_group_index).PartCountLive + 1
         Else
@@ -716,30 +750,89 @@ Public Sub Particle_Render(ByRef temp_particle As Particle, _
     temp_particle.grh_resizey = grh_resizey
     'Draw it
     If screen_x = -1000 Then Exit Sub
+
+    'Desvanecimiento: transparencia segun el porcentaje de vida transcurrido y restante
+    temp_particle.Grh.alpha = CalculateFadeAlpha(temp_particle.life_total, temp_particle.alive_counter, temp_particle.fade_in, temp_particle.fade_out)
+
+    'Copia local: la lista de colores la comparten todas las particulas del grupo
+    Dim drawColors(0 To 3) As RGBA
+    Dim colorIndex         As Long
+    For colorIndex = 0 To 3
+        drawColors(colorIndex) = rgb_list(colorIndex)
+    Next colorIndex
+
     'Particulas Grises si esta muerto
     If UserStats.estado = 1 Then
-        Call RGBAList(rgb_list, 100, 100, 100, 100)
+        Call RGBAList(drawColors, 100, 100, 100, 100)
     ElseIf UserCiego = True Then
-        Call RGBAList(rgb_list, 5, 5, 5, 5)
+        Call RGBAList(drawColors, 5, 5, 5, 5)
     ElseIf Not alpha_blend Then
-        Call SetRGBA(rgb_list(0), rgb_list(0).R, rgb_list(0).G, rgb_list(0).B, temp_particle.Grh.alpha)
-        Call SetRGBA(rgb_list(1), rgb_list(1).R, rgb_list(1).G, rgb_list(1).B, temp_particle.Grh.alpha)
-        Call SetRGBA(rgb_list(2), rgb_list(2).R, rgb_list(2).G, rgb_list(2).B, temp_particle.Grh.alpha)
-        Call SetRGBA(rgb_list(3), rgb_list(3).R, rgb_list(3).G, rgb_list(3).B, temp_particle.Grh.alpha)
+        For colorIndex = 0 To 3
+            Call SetRGBA(drawColors(colorIndex), drawColors(colorIndex).R, drawColors(colorIndex).G, drawColors(colorIndex).b, temp_particle.Grh.alpha)
+        Next colorIndex
+    ElseIf temp_particle.Grh.alpha < PARTICLE_ALPHA_OPAQUE Then
+        'Con alpha blend el color se suma al fondo: se apaga bajando el brillo
+        For colorIndex = 0 To 3
+            Call ScaleRGBABrightness(drawColors(colorIndex), temp_particle.Grh.alpha)
+        Next colorIndex
     End If
+
     If grh_resize = True Then
         If temp_particle.Grh.GrhIndex Then
-            Grh_Render_Advance temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, grh_resizex, grh_resizey, rgb_list(), True, True, alpha_blend
+            Grh_Render_Advance temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, grh_resizex, grh_resizey, drawColors(), True, True, alpha_blend
             Exit Sub
         End If
     End If
     If temp_particle.Grh.GrhIndex Then
-        Grh_Render temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, rgb_list(), True, True, alpha_blend
+        Grh_Render temp_particle.Grh, temp_particle.x + screen_x, temp_particle.y + screen_y, drawColors(), True, True, alpha_blend
     End If
     Exit Sub
 Particle_Render_Err:
     Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.Particle_Render", Erl)
     Resume Next
+End Sub
+
+
+Private Function CalculateFadeAlpha(ByVal lifeTotal As Long, ByVal aliveCounter As Long, ByVal fadeInPercent As Byte, ByVal fadeOutPercent As Byte) As Byte
+    On Error GoTo CalculateFadeAlpha_Err
+
+    Dim remainingPercent As Single
+    Dim elapsedPercent   As Single
+    Dim fadeFactor       As Single
+
+    CalculateFadeAlpha = PARTICLE_ALPHA_OPAQUE
+    If fadeInPercent = 0 And fadeOutPercent = 0 Then Exit Function
+    If lifeTotal <= 0 Then Exit Function
+    If aliveCounter < 0 Then aliveCounter = 0
+
+    remainingPercent = aliveCounter * MAX_FADE_PERCENT / lifeTotal
+    elapsedPercent = MAX_FADE_PERCENT - remainingPercent
+    fadeFactor = 1
+
+    If fadeInPercent > 0 And elapsedPercent < fadeInPercent Then
+        fadeFactor = elapsedPercent / fadeInPercent
+    ElseIf fadeOutPercent > 0 And remainingPercent < fadeOutPercent Then
+        fadeFactor = remainingPercent / fadeOutPercent
+    End If
+
+    CalculateFadeAlpha = CByte(fadeFactor * PARTICLE_ALPHA_OPAQUE)
+    Exit Function
+
+CalculateFadeAlpha_Err:
+    'Se usa en cada frame: ante un error la particula se dibuja opaca
+    CalculateFadeAlpha = PARTICLE_ALPHA_OPAQUE
+End Function
+
+Private Sub ScaleRGBABrightness(ByRef color As RGBA, ByVal brightness As Byte)
+    On Error GoTo ScaleRGBABrightness_Err
+
+    color.R = CByte(CLng(color.R) * brightness \ PARTICLE_ALPHA_OPAQUE)
+    color.G = CByte(CLng(color.G) * brightness \ PARTICLE_ALPHA_OPAQUE)
+    color.b = CByte(CLng(color.b) * brightness \ PARTICLE_ALPHA_OPAQUE)
+    Exit Sub
+
+ScaleRGBABrightness_Err:
+    'Se usa en cada frame: ante un error el color queda sin cambios
 End Sub
 
 Public Function Particle_Type_Get(ByVal particle_Index As Long) As Long
@@ -984,6 +1077,9 @@ Public Function General_Char_Particle_Create(ByVal ParticulaInd As Long, _
             ParticulaInd).x2, StreamData(ParticulaInd).y2, StreamData(ParticulaInd).XMove, StreamData(ParticulaInd).move_x1, StreamData(ParticulaInd).move_x2, StreamData( _
             ParticulaInd).move_y1, StreamData(ParticulaInd).move_y2, StreamData(ParticulaInd).YMove, StreamData(ParticulaInd).spin_speedH, StreamData(ParticulaInd).spin, _
             StreamData(ParticulaInd).grh_resize, StreamData(ParticulaInd).grh_resizex, StreamData(ParticulaInd).grh_resizey)
+    If General_Char_Particle_Create <> 0 And ParticulaInd <= UBound(StreamFade) Then
+        Call Particle_Group_Set_Fade(General_Char_Particle_Create, StreamFade(ParticulaInd).fade_in, StreamFade(ParticulaInd).fade_out)
+    End If
     Exit Function
 General_Char_Particle_Create_Err:
     Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.General_Char_Particle_Create", Erl)
@@ -1054,6 +1150,9 @@ Public Function General_Particle_Create(ByVal ParticulaInd As Long, _
     General_Particle_Create = Graficos_Particulas.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, rgb_list(), particleCount, id, AlphaBlend, aliveCounter, _
             frameSpeed, , x1, y1, angle, vecx1, vecx2, vecy1, vecy2, life1, life2, friction, spinSpeedL, gravity, gravStrength, bounceStrength, x2, y2, XMove, moveX1, moveX2, _
             moveY1, moveY2, YMove, spinSpeedH, spin, grhResize, grhResizeX, grhResizeY, noBorrar)
+    If General_Particle_Create <> 0 Then
+        Call Particle_Group_Set_Fade(General_Particle_Create, StreamFade(ParticulaInd).fade_in, StreamFade(ParticulaInd).fade_out)
+    End If
     Exit Function
 General_Particle_Create_Err:
     Call RegistrarError(Err.Number, Err.Description & " | ParticulaInd: " & ParticulaInd, "Graficos_Particulas.General_Particle_Create", Erl)
