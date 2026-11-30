@@ -315,6 +315,20 @@ LoadDefaultBinds2_Err:
     Resume Next
 End Sub
 
+Private Function IsQuestPanelOpen() As Boolean
+    On Error GoTo IsQuestPanelOpen_Err
+    Dim loadedForm As Form
+    For Each loadedForm In Forms
+        If loadedForm.name = "FrmQuests" Then
+            IsQuestPanelOpen = loadedForm.visible
+            Exit Function
+        End If
+    Next loadedForm
+    Exit Function
+IsQuestPanelOpen_Err:
+    Call RegistrarError(Err.Number, Err.Description, "modBindKeys.IsQuestPanelOpen", Erl)
+End Function
+
 Public Function Accionar(ByVal KeyCode As Integer) As Boolean
     On Error GoTo Accionar_Err
     Select Case KeyCode
@@ -464,13 +478,21 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
         Case BindKeys(e_KeyAction.eHKey20).KeyCode
             Call DoHotKey(19)
         Case BindKeys(eOpenMap).KeyCode
-            Call frmMapaGrande.CalcularPosicionMAPA
-            frmMapaGrande.Picture = LoadInterface("ventanamapa.bmp")
-            frmMapaGrande.Show , frmMain
+            If frmMapaGrande.visible Then
+                frmMapaGrande.visible = False
+            Else
+                Call frmMapaGrande.CalcularPosicionMAPA
+                frmMapaGrande.Picture = LoadInterface("ventanamapa.bmp")
+                frmMapaGrande.Show , frmMain
+            End If
         Case BindKeys(eSegResu).KeyCode
             Call WriteSeguroResu
         Case BindKeys(eQuestList).KeyCode
-            Call WriteQuestListRequest
+            If IsQuestPanelOpen() Then
+                Unload FrmQuests
+            Else
+                Call WriteQuestListRequest
+            End If
         Case BindKeys(eGroupList).KeyCode
             If FrmGrupo.visible = False Then
                 Call WriteRequestGrupo

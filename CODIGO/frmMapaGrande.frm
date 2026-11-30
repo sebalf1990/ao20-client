@@ -535,6 +535,18 @@ Form_KeyDown_Err:
     Resume Next
 End Sub
 
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    On Error GoTo Form_KeyUp_Err
+    If Me.ActiveControl Is txtSearchMap Then Exit Sub
+    If KeyCode = BindKeys(eOpenMap).KeyCode Then
+        Me.visible = False
+    End If
+    Exit Sub
+Form_KeyUp_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmMapaGrande.Form_KeyUp", Erl)
+    Resume Next
+End Sub
+
 Private Sub Form_Load()
     Call ModMenuTransparency.MenuTransparency_ApplyToForm(Me.hWnd)
     On Error Resume Next
