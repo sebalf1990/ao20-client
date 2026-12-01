@@ -344,8 +344,8 @@ Private Sub cantidad_Change()
         cantidad.text = 1
         m_Number = 1
     ElseIf val(cantidad.text) > MAX_INVENTORY_OBJS Then
-        cantidad.text = 1
-        m_Number = 1
+        cantidad.Text = MAX_INVENTORY_OBJS
+        m_Number = MAX_INVENTORY_OBJS
     Else
         m_Number = val(cantidad.text)
     End If
@@ -479,8 +479,9 @@ Private Sub InvComUsu_ItemDropped(ByVal Drag As Integer, ByVal Drop As Integer, 
         ' Si lo soltó dentro de la tienda
         If InvComNpc.GetSlot(x, y) > 0 Then
             ' Vendemos el item
+            If val(cantidad.Text) <= 0 Then Exit Sub
             LasActionBuy = False
-            Call WriteCommerceSell(Drag, max(val(cantidad.text), InvComUsu.Amount(InvComUsu.SelectedItem)))
+            Call WriteCommerceSell(Drag, min(val(cantidad.Text), InvComUsu.Amount(Drag)))
         End If
     End If
     Exit Sub
@@ -494,6 +495,7 @@ Private Sub InvComNpc_ItemDropped(ByVal Drag As Integer, ByVal Drop As Integer, 
     ' Si lo soltó dentro del inventario
     If InvComUsu.GetSlot(x, y) > 0 Then
         ' Compramos el item
+        If val(cantidad.Text) <= 0 Or Drag <= 0 Then Exit Sub
         LasActionBuy = True
         ' Si tiene suficiente oro
         If UserStats.GLD >= InvComNpc.Valor(Drag) * val(cantidad.text) Then
@@ -510,8 +512,8 @@ End Sub
 
 Private Sub tmrNumber_Timer()
     On Error GoTo tmrNumber_Timer_Err
-    Const MIN_NUMBER = 1
-    Const MAX_NUMBER = 10000
+    Const MIN_NUMBER As Integer = 1
+    Const MAX_NUMBER As Integer = MAX_INVENTORY_OBJS
     cantidad = cantidad + m_Increment
     If cantidad < MIN_NUMBER Then
         cantidad = MIN_NUMBER
