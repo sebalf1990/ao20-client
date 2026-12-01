@@ -64,6 +64,9 @@ Public Sub ResetCharInfo(ByVal charindex As Integer)
         .MaxBarTime = 0
         .UserMaxHp = 0
         .UserMinHp = 0
+        .Shield = 0
+        .UserMaxMAN = 0
+        .UserMinMAN = 0
         .Meditating = False
         .ActiveAnimation.PlaybackState = Stopped
         .scrollDirectionX = 0
