@@ -105,8 +105,12 @@ Public Sub RenderGroup()
                         gameplay_render_offset.y, 1, 0, COLOR_WHITE, False, 0, 0)
                 Dim HpPlusShield As Long
                 HpPlusShield = .MaxHp + .Shield
-                HpBarSize = .MinHp / HpPlusShield
-                HpBarSize = HpBarSize * (HpBarEndX - HpBarStartX)
+                If HpPlusShield > 0 Then
+                    HpBarSize = .MinHp / HpPlusShield
+                    HpBarSize = HpBarSize * (HpBarEndX - HpBarStartX)
+                Else
+                    HpBarSize = 0
+                End If
                 Engine_Draw_Box .RenderArea.Left + HpBarStartX - CurrentPivot + gameplay_render_offset.x, .RenderArea.Top + HpBarStartY + gameplay_render_offset.y, HpBarSize, 3, _
                         RGBA_From_Comp(178, 0, 0, 160)
                 If .Shield > 0 Then
@@ -124,33 +128,15 @@ Public Sub RenderGroup()
 End Sub
 
 Public Function HandleMouseInput(ByVal x As Integer, ByVal y As Integer) As Boolean
-    Dim i As Integer
+    On Error GoTo HandleMouseInput_Err
     If GroupSize < 1 Then Exit Function
-    If Not Hide Then
-        For i = 0 To GroupSize - 1
-            With GroupMembers(i)
-                If PointIsInsideRect(x, y, .RenderArea) Then
-                    If UsingSkill = magia Then
-                        HandleMouseInput = True
-                        If MainTimer.Check(TimersIndex.CastSpell) Then
-                            Call WriteActionOnGroupFrame(.GroupId)
-                            Call FormParser.Parse_Form(GetGameplayForm)
-                            UsaLanzar = False
-                            UsingSkill = 0
-                            If CursoresGraficos = 0 Then
-                                GetGameplayForm.MousePointer = vbDefault
-                            End If
-                        End If
-                    End If
-                    Exit Function
-                End If
-            End With
-        Next i
-    End If
     If PointIsInsideRect(x, y, HideShowRect) Then
         AnimationActive = True
         LastFrameTime = GetTickCount()
         Hide = Not Hide
         ActiveArrowGrh = IIf(Hide, HideArrowGrh, ShowArrowGrh)
     End If
+    Exit Function
+HandleMouseInput_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Group.HandleMouseInput", Erl)
 End Function

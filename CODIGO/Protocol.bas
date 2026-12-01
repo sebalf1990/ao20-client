@@ -3084,28 +3084,29 @@ End Sub
 
 Private Sub HandleUpdateGroupInfo()
     On Error GoTo HandleUpdateGroupInfo_Err
-    Group.GroupSize = Reader.ReadInt8
-
-    ' Limpiar el array cuando el grupo se disuelve o tiene solo el líder
-    If Group.GroupSize <= 1 Then
+    Dim memberCount As Byte
+    Dim i           As Integer
+    memberCount = reader.ReadInt8
+    ' Leer siempre todos los integrantes que manda el server para no desincronizar el paquete
+    If memberCount > 0 Then
+        ReDim Group.GroupMembers(memberCount - 1) As t_GroupEntry
+        For i = 0 To memberCount - 1
+            Group.GroupMembers(i).name = reader.ReadString8
+            Group.GroupMembers(i).name = mid$(Group.GroupMembers(i).name, 1, min(Len(Group.GroupMembers(i).name), 10))
+            Group.GroupMembers(i).charindex = reader.ReadInt16
+            Group.GroupMembers(i).Head = HeadData(reader.ReadInt16)
+            Group.GroupMembers(i).GroupId = i + 1
+            Group.GroupMembers(i).MinHp = reader.ReadInt16
+            Group.GroupMembers(i).MaxHp = reader.ReadInt16
+        Next i
+    End If
+    ' Con 0 o 1 integrante no hay compañeros para mostrar
+    If memberCount <= 1 Then
+        Group.GroupSize = 0
         Erase Group.GroupMembers
-        Call UpdateRenderArea
-        Exit Sub
+    Else
+        Group.GroupSize = memberCount
     End If
-
-    Dim i As Integer
-    If Group.GroupSize > 1 Then
-        ReDim Group.GroupMembers(Group.GroupSize) As t_GroupEntry
-    End If
-    For i = 0 To Group.GroupSize - 1
-        Group.GroupMembers(i).Name = Reader.ReadString8
-        Group.GroupMembers(i).Name = mid$(Group.GroupMembers(i).Name, 1, min(Len(Group.GroupMembers(i).Name), 10))
-        Group.GroupMembers(i).charindex = Reader.ReadInt16
-        Group.GroupMembers(i).Head = HeadData(Reader.ReadInt16)
-        Group.GroupMembers(i).GroupId = i + 1
-        Group.GroupMembers(i).MinHp = Reader.ReadInt16
-        Group.GroupMembers(i).MaxHp = Reader.ReadInt16
-    Next i
     Call UpdateRenderArea
     Exit Sub
 HandleUpdateGroupInfo_Err:

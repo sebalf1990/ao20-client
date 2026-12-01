@@ -5948,17 +5948,6 @@ WriteFeatureEnable_Err:
     Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.WriteFeatureEnable", Erl)
 End Sub
 
-Public Sub WriteActionOnGroupFrame(ByVal GruopIndex As Byte)
-    On Error GoTo WriteFeatureEnable_Err
-    Call Writer.WriteInt16(ClientPacketID.eActionOnGroupFrame)
-    Call Writer.WriteInt8(GruopIndex)
-    Call modNetwork.send(Writer)
-    Exit Sub
-WriteFeatureEnable_Err:
-    Call Writer.Clear
-    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.WriteFeatureEnable", Erl)
-End Sub
-
 Public Sub WriteSetHotkeySlot(ByVal SlotIndex As Byte, ByVal Index As Integer, ByVal LastKnownSlot As Integer, ByVal HotkeyType As e_HotkeyType)
     On Error GoTo WriteSetHotkeySlot_Err
     Call Writer.WriteInt16(ClientPacketID.eSetHotkeySlot)
