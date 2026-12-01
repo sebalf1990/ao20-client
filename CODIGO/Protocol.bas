@@ -687,11 +687,11 @@ HandleMacroTrabajoToggle_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleMacroTrabajoToggle", Erl)
 End Sub
 
-''
-' Handles the Disconnect message.
 Public Sub HandleDisconnect()
     On Error GoTo HandleDisconnect_Err
     Dim i As Long
+    Call ResetWorldTimeIndex
+    EsGM = False
     If (Not Reader Is Nothing) Then
         FullLogout = Reader.ReadBool
     End If
@@ -4751,11 +4751,13 @@ Private Sub HandleShowGMPanelForm()
     #If DEBUGGING = 1 Then
         frmPanelgm.FraControlMacros.visible = False
     #End If
+    frmPanelgm.IsSyncingAppearance = True
     frmPanelgm.txtHeadNumero = Reader.ReadInt16
     frmPanelgm.txtBodyYo = Reader.ReadInt16
     frmPanelgm.txtCasco = Reader.ReadInt16
     frmPanelgm.txtArma = Reader.ReadInt16
     frmPanelgm.txtEscudo = Reader.ReadInt16
+    frmPanelgm.IsSyncingAppearance = False
     frmPanelgm.Show vbModeless, GetGameplayForm()
     MiCargo = charlist(UserCharIndex).priv
     Select Case MiCargo ' Ajustar privilejios
