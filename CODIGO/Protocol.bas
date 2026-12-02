@@ -3023,17 +3023,27 @@ HandleCharUpdateHP_Err:
 End Sub
 
 Private Sub HandleCharUpdateMAN()
-    On Error GoTo HandleCharUpdateHP_Err
+    On Error GoTo HandleCharUpdateMAN_Err
     Dim charindex As Integer
     Dim minman    As Long
     Dim maxman    As Long
+    Dim i         As Integer
     charindex = Reader.ReadInt16()
     minman = Reader.ReadInt32()
     maxman = Reader.ReadInt32()
+    If Group.GroupSize > 0 Then
+        For i = 0 To Group.GroupSize - 1
+            If Group.GroupMembers(i).charindex = charindex Then
+                Group.GroupMembers(i).minman = minman
+                Group.GroupMembers(i).maxman = maxman
+                Exit For
+            End If
+        Next i
+    End If
     charlist(charindex).UserMinMAN = minman
     charlist(charindex).UserMaxMAN = maxman
     Exit Sub
-HandleCharUpdateHP_Err:
+HandleCharUpdateMAN_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleCharUpdateMAN", Erl)
 End Sub
 
@@ -3098,6 +3108,9 @@ Private Sub HandleUpdateGroupInfo()
             Group.GroupMembers(i).GroupId = i + 1
             Group.GroupMembers(i).MinHp = reader.ReadInt16
             Group.GroupMembers(i).MaxHp = reader.ReadInt16
+            Group.GroupMembers(i).minman = reader.ReadInt16
+            Group.GroupMembers(i).maxman = reader.ReadInt16
+            Group.GroupMembers(i).NameWidth = Engine_Text_Width(Group.GroupMembers(i).name, False, 1)
         Next i
     End If
     ' Con 0 o 1 integrante no hay compañeros para mostrar
