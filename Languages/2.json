@@ -789,5 +789,6 @@
     "MSG_ADD_TO_ALBUM_COLLECTION" : "Add to collection",
     "CAPTION_CARD_VIEWER" : "Card Viewer",
     "TOOLTIP_DISCORD" : "Community Discord",
-    "BOTON_REPORTAR_BUG_WEB" : "Report a bug (web)"
+    "BOTON_REPORTAR_BUG_WEB" : "Report a bug (web)",
+    "CRAFTEO_ITEM_CON_ELEMENTO" : "You can't use elemental items on the crafting table."
 }
