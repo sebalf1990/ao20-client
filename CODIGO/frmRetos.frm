@@ -528,18 +528,6 @@ Private Sub Form_Load()
     Call FormParser.Parse_Form(Me)
 End Sub
 
-Private Sub cmdMas_Click()
-    If val(txtPociones.text) < 10000 Then
-        txtPociones.text = val(txtPociones.text + 1)
-    End If
-End Sub
-
-Private Sub cmdMenos_Click()
-    If val(txtPociones.text) > 0 Then
-        txtPociones.text = val(txtPociones.text - 1)
-    End If
-End Sub
-
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     Call MoverForm(Me.hWnd)
     If Cerrar.Tag = "1" Then
@@ -649,21 +637,28 @@ Private Sub SumarJugadores_MouseMove(Button As Integer, Shift As Integer, x As S
 End Sub
 
 Private Sub Retar_Click()
+    On Error GoTo Retar_Click_Err
+    Dim Players As String
+    Dim i       As Integer
     If Not Validar Then Exit Sub
-    Dim Players As String, i As Integer
     ' No incluímos el jugador que crea el reto
-    For i = 1 To txtPPT.text * 2 - 1
+    For i = 1 To val(txtPPT.Text) * 2 - 1
         Players = Players & Jugador(i).text & ";"
     Next
     Players = Left$(Players, Len(Players) - 1)
     Call WriteDuel(Players, CLng(Apuesta.text), IIf(PocionesRojas, val(txtPociones.text), -1), CaenItems)
     Unload Me
+    Exit Sub
+Retar_Click_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmRetos.Retar_Click", Erl)
 End Sub
 
 Private Function Validar() As Boolean
+    On Error GoTo Validar_Err
     Dim ErrorStr As String
     Dim i        As Integer
-    For i = 0 To txtPPT.text * 2 - 1
+    Dim J        As Integer
+    For i = 0 To val(txtPPT.Text) * 2 - 1
         If LenB(Jugador(i).text) = 0 Then
             Error.Caption = JsonLanguage.Item("CHALLENGE_ERROR_INSUFICCIENT_PLAYERS")
             Exit Function
@@ -672,10 +667,10 @@ Private Function Validar() As Boolean
             Exit Function
         End If
     Next
-    Dim J As Integer
-    For i = 0 To txtPPT.text * 2 - 2
-        For J = i + 1 To txtPPT.text * 2 - 1
-            If Jugador(i).text = Jugador(J).text Then
+    ' Sin distinguir mayúsculas, igual que el servidor
+    For i = 0 To val(txtPPT.Text) * 2 - 2
+        For J = i + 1 To val(txtPPT.Text) * 2 - 1
+            If UCase$(Jugador(i).Text) = UCase$(Jugador(J).Text) Then
                 Error.Caption = JsonLanguage.Item("CHALLENGE_ERROR_REPEATED_PLAYERS")
                 Exit Function
             End If
@@ -693,6 +688,9 @@ Private Function Validar() As Boolean
     End If
     Error.Caption = vbNullString
     Validar = True
+    Exit Function
+Validar_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmRetos.Validar", Erl)
 End Function
 
 Private Sub SumarJugadores_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
