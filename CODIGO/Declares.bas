@@ -1149,6 +1149,7 @@ Public Enum eTrigger
     VALIDOPUENTE = 17
     NADOCOMBINADO = 18
     CARCEL = 19
+    SNOW_PATH = 70
     BLOQ15 = 201
 End Enum
 

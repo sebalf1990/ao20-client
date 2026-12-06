@@ -950,7 +950,7 @@ Function LegalPos(ByVal x As Integer, ByVal y As Integer, ByVal Heading As E_Hea
         End With
     End If
     If (MapData(x, y).Blocked And 2 ^ (Heading - 1)) <> 0 Then Exit Function
-    If UserMontado And MapData(x, y).Trigger > 9 And MapData(x, y).Trigger <> eTrigger.VALIDOPUENTE Then
+    If UserMontado And MapData(x, y).Trigger > 9 And MapData(x, y).Trigger <> eTrigger.VALIDOPUENTE And MapData(x, y).Trigger <> eTrigger.SNOW_PATH Then
         Exit Function
     End If
     If MapData(x, y).Trigger = WORKERONLY Then
