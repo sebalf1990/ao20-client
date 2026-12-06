@@ -5921,7 +5921,7 @@ Public Sub WriteRequestDebug(ByVal debugType As Byte, ByRef arguments() As Strin
     Exit Sub
 WriteRequestDebug_Err:
     Call Writer.Clear
-    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.writePublicarPersonajeMAO", Erl)
+    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.WriteRequestDebug", Erl)
 End Sub
 
 Public Sub WriteLobbyCommand(ByVal command As Byte, Optional ByVal Params As String = "")

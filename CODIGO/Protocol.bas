@@ -5907,8 +5907,13 @@ errhandler:
 End Sub
 
 Public Sub HandleShopPjsInit()
+    On Error GoTo HandleShopPjsInit_Err
     frmShopPjsAO20.Show , GetGameplayForm()
+    Exit Sub
+HandleShopPjsInit_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleShopPjsInit", Erl)
 End Sub
+
 Public Sub HandleShopInit()
     On Error GoTo HandleShopInit_Err
     Dim cant_obj_shop As Long, i As Long, J As Long

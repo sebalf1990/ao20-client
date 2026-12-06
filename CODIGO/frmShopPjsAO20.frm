@@ -139,36 +139,79 @@ Attribute VB_Exposed = False
 '    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 '
 '
+
+Private Const MAX_PRICE_SHOP_PJS        As Long = 9999999
+Private Const MAX_LENGTH_SHOP_PJS_PRICE As Integer = 7
+
 Private Sub Form_Load()
     Call ModMenuTransparency.MenuTransparency_ApplyToForm(Me.hWnd)
+    On Error GoTo Form_Load_Err
+    txtValor.MaxLength = MAX_LENGTH_SHOP_PJS_PRICE
+    txtValor.Text = ""
+    Exit Sub
+Form_Load_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.Form_Load", Erl)
 End Sub
 
 Private Sub Label2_Click()
+    On Error GoTo Label2_Click_Err
     Call cerrarFormulario
+    Exit Sub
+Label2_Click_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.Label2_Click", Erl)
 End Sub
 
 Private Sub lblPublicar_Click()
-    If val(txtValor.text <= 0) Then
+    On Error GoTo lblPublicar_Click_Err
+    Dim PriceValue As Double
+    PriceValue = val(txtValor.Text)
+    If PriceValue <= 0 Or PriceValue > MAX_PRICE_SHOP_PJS Then
         Call MsgBox(JsonLanguage.Item("MENSAJE_VALOR_PERSONAJE_INVALIDO"), vbCritical, JsonLanguage.Item("MENSAJE_TITULO_ERROR"))
         Exit Sub
     End If
-    If MsgBox(JsonLanguage.Item("MENSAJE_PUBLICAR_PERSONAJE") & userName & JsonLanguage.Item("MENSAJE_PUBLICAR_PERSONAJE_VALOR") & txtValor.text & JsonLanguage.Item( _
+    If MsgBox(JsonLanguage.Item("MENSAJE_PUBLICAR_PERSONAJE") & userName & JsonLanguage.Item("MENSAJE_PUBLICAR_PERSONAJE_VALOR") & CStr(CLng(PriceValue)) & JsonLanguage.Item( _
             "MENSAJE_PUBLICAR_PERSONAJE_COSTO"), vbYesNo + vbQuestion, JsonLanguage.Item("MENSAJE_TITULO_PUBLICAR_PERSONAJE")) = vbYes Then
-        Call writePublicarPersonajeMAO(val(txtValor.text))
+        Call writePublicarPersonajeMAO(CLng(PriceValue))
         Call cerrarFormulario
     End If
+    Exit Sub
+lblPublicar_Click_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.lblPublicar_Click", Erl)
 End Sub
 
 Private Sub cerrarFormulario()
+    On Error GoTo cerrarFormulario_Err
     txtValor.text = ""
     Unload Me
+    Exit Sub
+cerrarFormulario_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.cerrarFormulario", Erl)
 End Sub
 
 Private Sub txtValor_Change()
-    textval = txtValor.text
-    If IsNumeric(textval) Then
-        numval = textval
-    Else
-        txtValor.text = CStr(numval)
+    On Error GoTo txtValor_Change_Err
+    Dim CleanText As String
+    CleanText = GetDigitsOnly(txtValor.Text)
+    If CleanText <> txtValor.Text Then
+        txtValor.Text = CleanText
+        txtValor.SelStart = Len(CleanText)
     End If
+    Exit Sub
+txtValor_Change_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.txtValor_Change", Erl)
 End Sub
+
+Private Function GetDigitsOnly(ByVal SourceText As String) As String
+    On Error GoTo GetDigitsOnly_Err
+    Dim CharIndex   As Long
+    Dim CurrentChar As String
+    For CharIndex = 1 To Len(SourceText)
+        CurrentChar = mid$(SourceText, CharIndex, 1)
+        If CurrentChar >= "0" And CurrentChar <= "9" Then
+            GetDigitsOnly = GetDigitsOnly & CurrentChar
+        End If
+    Next CharIndex
+    Exit Function
+GetDigitsOnly_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmShopPjsAO20.GetDigitsOnly", Erl)
+End Function
