@@ -1055,6 +1055,7 @@ Public UserProfessions(17 To 23)         As Byte
 Public ProfessionsActive                 As Byte
 Public SkillsNames(1 To NUMSKILLS)       As String
 Public SkillsDesc(1 To NUMSKILLS)        As String
+Public Const SKILL_UP_TEXT_PREFIX As String = "SKILLUP*"
 Public UserAtributos(1 To NUMATRIBUTOS)  As Byte
 Public AtributosNames(1 To NUMATRIBUTOS) As String
 Public ListaRazas(1 To NUMRAZAS)         As String

@@ -1814,7 +1814,7 @@ Private Sub HandleTextOverChar()
     Dim chat      As String
     Dim charindex As Integer
     Dim color     As Long
-    chat = Reader.ReadString8()
+    chat = BuildSkillUpText(reader.ReadString8())
     charindex = Reader.ReadInt16()
     color = Reader.ReadInt32()
     Call SetCharacterDialogFx(charindex, chat, RGBA_From_vbColor(color))
