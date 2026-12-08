@@ -393,6 +393,7 @@ Sub RenderScreen(ByVal center_x As Integer, _
         screenY = screenY + TilePixelHeight
     Next y
     Call ViewportNeighbor_RenderLayer(3, RawBufferedMinX, RawBufferedMaxX, RawBufferedMinY, RawBufferedMaxY, StartBufferedX - MinBufferedX * TilePixelWidth, StartBufferedY - MinBufferedY * TilePixelHeight)
+    Call RenderFloorLightGlows(MinBufferedX, MaxBufferedX, MinBufferedY, MaxBufferedY, StartBufferedX, StartBufferedY)
     ' Bounds check: tX/tY can exceed the map right after a map switch (old position) in FULL view.
     If InfoItemsEnRender And tX >= XMinMapSize And tX <= XMaxMapSize And tY >= YMinMapSize And tY <= YMaxMapSize Then
         With MapData(tX, tY)

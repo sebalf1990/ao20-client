@@ -37,7 +37,6 @@ Public LastOffset2Y       As Double
 'Depentientes del motor grafico
 Public Dialogos           As clsDialogs
 Public LucesRedondas      As clsLucesRedondas
-Public LucesCuadradas     As clsLucesCuadradas
 Public Cheat_X            As Integer
 Public Cheat_Y            As Integer
 
@@ -211,7 +210,6 @@ Private Sub Engine_InitExtras()
     Call Engine_InitColors
     ' Sistemas dependientes de el motor grafico
     Set LucesRedondas = New clsLucesRedondas
-    Set LucesCuadradas = New clsLucesCuadradas
     Set Dialogos = New clsDialogs
     Call IniciarMeteorologia
     Call CargarLucesGlobales

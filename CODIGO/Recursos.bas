@@ -868,7 +868,6 @@ Public Sub CargarMapa(ByVal map As Integer)
             End With
         Next x
     Next y
-    Call LucesCuadradas.Light_Remove_All
     Call LucesRedondas.Delete_All_LigthRound(False)
     Call Graficos_Particulas.Particle_Group_Remove_All
     HayLayer5 = False
@@ -947,12 +946,8 @@ Public Sub CargarMapa(ByVal map As Integer)
             For i = 1 To .NumeroLuces
                 MapData(Luces(i).x, Luces(i).y).luz.color = Luces(i).color
                 MapData(Luces(i).x, Luces(i).y).luz.Rango = Luces(i).Rango
-                If MapData(Luces(i).x, Luces(i).y).luz.Rango <> 0 Then
-                    If MapData(Luces(i).x, Luces(i).y).luz.Rango < 100 Then
-                        LucesCuadradas.Light_Create Luces(i).x, Luces(i).y, Luces(i).color, Luces(i).Rango, Luces(i).x & Luces(i).y
-                    Else
-                        LucesRedondas.Create_Light_To_Map Luces(i).x, Luces(i).y, Luces(i).color, Luces(i).Rango - 99
-                    End If
+                If Luces(i).Rango <> 0 Then
+                    Call AddFloorLight(Luces(i).x, Luces(i).y, Luces(i).color, Luces(i).Rango)
                 End If
             Next i
         End If
@@ -964,6 +959,7 @@ Public Sub CargarMapa(ByVal map As Integer)
                 MapData(Objetos(i).x, Objetos(i).y).OBJInfo.Amount = Objetos(i).ObjAmmount
                 MapData(Objetos(i).x, Objetos(i).y).ObjGrh.GrhIndex = ObjData(Objetos(i).ObjIndex).GrhIndex
                 Call InitGrh(MapData(Objetos(i).x, Objetos(i).y).ObjGrh, MapData(Objetos(i).x, Objetos(i).y).ObjGrh.GrhIndex)
+                Call AddObjectFloorLight(Objetos(i).x, Objetos(i).y, Objetos(i).ObjIndex)
             Next i
         End If
     End With

@@ -236,6 +236,27 @@ Draw_Err:
     Resume Next
 End Sub
 
+Friend Sub DrawQuadVertices(ByRef pos_x() As Single, ByRef pos_y() As Single, ByRef color() As RGBA)
+    On Error GoTo DrawQuadVertices_Err
+    Dim vertex_index As Long
+    For vertex_index = 0 To 3
+        m_Data(m_Position).x = pos_x(vertex_index)
+        m_Data(m_Position).y = pos_y(vertex_index)
+        m_Data(m_Position).z = 0
+        m_Data(m_Position).color = color(vertex_index)
+        m_Data(m_Position).tX = 0
+        m_Data(m_Position).tY = 0
+        m_Position = m_Position + 1
+    Next vertex_index
+    If m_Position >= UBound(m_Data) Then
+        Call Flush
+    End If
+    Exit Sub
+DrawQuadVertices_Err:
+    Call RegistrarError(Err.Number, Err.Description, "clsBatch.DrawQuadVertices", Erl)
+    Resume Next
+End Sub
+
 Friend Sub DrawTriangle(ByVal x1 As Long, ByVal y1 As Long, ByVal x2 As Long, ByVal y2 As Long, ByVal x3 As Long, ByVal y3 As Long, ByRef color() As RGBA)
     m_Data(m_Position).x = x1
     m_Data(m_Position).y = y1

@@ -17,6 +17,12 @@ Attribute VB_Name = "TileEngine_Map"
 '
 Option Explicit
 
+Private glow_circle_x(0 To GLOW_SEGMENTS) As Single
+Private glow_circle_y(0 To GLOW_SEGMENTS) As Single
+Private glow_pos_x(0 To 3)                As Single
+Private glow_pos_y(0 To 3)                As Single
+Private glow_color(0 To 3)                As RGBA
+
 Sub SwitchMap(ByVal map As Integer, Optional ByVal NewResourceMap As Integer = 0)
     On Error GoTo SwitchMap_Err
     Dim perfStart As Double, perfT As Double, perfCargar As Double, perfVecinos As Double
@@ -372,6 +378,151 @@ MapUpdateGlobalLight_Err:
     Resume Next
 End Sub
 
+Public Sub RemoveFloorLight(ByVal map_x As Byte, ByVal map_y As Byte)
+    On Error GoTo RemoveFloorLight_Err
+    Call LucesRedondas.Delete_Light_To_Map(map_x, map_y)
+    MapData(map_x, map_y).luz.color = COLOR_EMPTY
+    MapData(map_x, map_y).luz.Rango = 0
+    Exit Sub
+RemoveFloorLight_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.RemoveFloorLight", Erl)
+    Resume Next
+End Sub
+
+Public Sub AddFloorLight(ByVal map_x As Byte, ByVal map_y As Byte, ByRef light_color As RGBA, ByVal light_range As Integer)
+    On Error GoTo AddFloorLight_Err
+    Call RemoveFloorLight(map_x, map_y)
+    If light_range <= 0 Then Exit Sub
+    MapData(map_x, map_y).luz.color = light_color
+    MapData(map_x, map_y).luz.Rango = light_range
+    Dim round_range As Integer
+    If light_range < ROUND_LIGHT_MIN_RANGE Then
+        round_range = light_range + LEGACY_SQUARE_RANGE_BONUS
+    Else
+        round_range = light_range - ROUND_LIGHT_RANGE_OFFSET
+    End If
+    Call LucesRedondas.Create_Light_To_Map(map_x, map_y, light_color, CByte(round_range))
+    Exit Sub
+AddFloorLight_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.AddFloorLight", Erl)
+    Resume Next
+End Sub
+
+Public Sub AddObjectFloorLight(ByVal map_x As Byte, ByVal map_y As Byte, ByVal obj_index As Long)
+    On Error GoTo AddObjectFloorLight_Err
+    Dim light_color As RGBA
+    Dim light_range As Integer
+    If obj_index <= 0 Then Exit Sub
+    If ObjData(obj_index).CreaLuz = "" Then Exit Sub
+    Call Long_2_RGBA(light_color, val(ReadField(2, ObjData(obj_index).CreaLuz, Asc(":"))))
+    light_range = val(ReadField(1, ObjData(obj_index).CreaLuz, Asc(":")))
+    Call AddFloorLight(map_x, map_y, light_color, light_range)
+    Exit Sub
+AddObjectFloorLight_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.AddObjectFloorLight", Erl)
+    Resume Next
+End Sub
+
+Public Sub InitGlowTables()
+    On Error GoTo InitGlowTables_Err
+    Dim segment   As Long
+    Dim angle     As Single
+    Dim full_turn As Single
+    full_turn = 8 * Atn(1) ' 2 * PI
+    For segment = 0 To GLOW_SEGMENTS
+        angle = full_turn * segment / GLOW_SEGMENTS
+        glow_circle_x(segment) = Cos(angle)
+        glow_circle_y(segment) = Sin(angle)
+    Next segment
+    Exit Sub
+InitGlowTables_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.InitGlowTables", Erl)
+    Resume Next
+End Sub
+
+Public Sub RenderLightGlow(ByVal center_x As Single, ByVal center_y As Single, ByVal radius As Single, ByRef light_color As RGBA)
+    On Error GoTo RenderLightGlow_Err
+    Call DrawGlowFan(center_x, center_y, radius, light_color, GLOW_CENTER_ALPHA)
+    Call DrawGlowFan(center_x, center_y, radius * GLOW_INNER_RADIUS_FACTOR, light_color, GLOW_CENTER_ALPHA)
+    Exit Sub
+RenderLightGlow_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.RenderLightGlow", Erl)
+    Resume Next
+End Sub
+
+Private Sub DrawGlowFan(ByVal center_x As Single, ByVal center_y As Single, ByVal radius As Single, ByRef light_color As RGBA, ByVal intensity As Long)
+    On Error GoTo DrawGlowFan_Err
+    Dim segment As Long
+    glow_color(0).R = CLng(light_color.R) * intensity \ GLOW_CHANNEL_MAX
+    glow_color(0).G = CLng(light_color.G) * intensity \ GLOW_CHANNEL_MAX
+    glow_color(0).b = CLng(light_color.b) * intensity \ GLOW_CHANNEL_MAX
+    glow_color(0).A = GLOW_CHANNEL_MAX
+    glow_color(1).R = 0
+    glow_color(1).G = 0
+    glow_color(1).b = 0
+    glow_color(1).A = GLOW_CHANNEL_MAX
+    glow_color(2) = glow_color(1)
+    glow_color(3) = glow_color(1)
+    glow_pos_x(0) = center_x
+    glow_pos_y(0) = center_y
+    For segment = 0 To GLOW_SEGMENTS - 1
+        glow_pos_x(1) = center_x + glow_circle_x(segment) * radius
+        glow_pos_y(1) = center_y + glow_circle_y(segment) * radius
+        glow_pos_x(2) = center_x + glow_circle_x(segment + 1) * radius
+        glow_pos_y(2) = center_y + glow_circle_y(segment + 1) * radius
+        ' Cuarto vertice repetido: el segundo triangulo del quad queda sin area
+        glow_pos_x(3) = glow_pos_x(2)
+        glow_pos_y(3) = glow_pos_y(2)
+        Call SpriteBatch.DrawQuadVertices(glow_pos_x, glow_pos_y, glow_color)
+    Next segment
+    Exit Sub
+DrawGlowFan_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.DrawGlowFan", Erl)
+    Resume Next
+End Sub
+
+Public Sub RenderFloorLightGlows(ByVal min_x As Long, ByVal max_x As Long, ByVal min_y As Long, ByVal max_y As Long, ByVal start_x As Long, ByVal start_y As Long)
+    On Error GoTo RenderFloorLightGlows_Err
+    Dim saved_color_op   As Long
+    Dim saved_alpha_op   As Long
+    Dim saved_color_arg  As Long
+    Dim saved_alpha_arg  As Long
+    Dim saved_src_blend  As Long
+    Dim saved_dest_blend As Long
+    Dim saved_alpha_test As Long
+    
+    Call SpriteBatch.Flush
+    Call SpriteBatch.SetTexture(Nothing)
+    saved_color_op = DirectDevice.GetTextureStageState(0, D3DTSS_COLOROP)
+    saved_alpha_op = DirectDevice.GetTextureStageState(0, D3DTSS_ALPHAOP)
+    saved_color_arg = DirectDevice.GetTextureStageState(0, D3DTSS_COLORARG1)
+    saved_alpha_arg = DirectDevice.GetTextureStageState(0, D3DTSS_ALPHAARG1)
+    saved_src_blend = DirectDevice.GetRenderState(D3DRS_SRCBLEND)
+    saved_dest_blend = DirectDevice.GetRenderState(D3DRS_DESTBLEND)
+    saved_alpha_test = DirectDevice.GetRenderState(D3DRS_ALPHATESTENABLE)
+    Call DirectDevice.SetRenderState(D3DRS_ALPHATESTENABLE, False)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE)
+    ' Resultado = fondo * (1 + luz): aclara la textura sin lavarla
+    Call DirectDevice.SetRenderState(D3DRS_SRCBLEND, D3DBLEND_DESTCOLOR)
+    Call DirectDevice.SetRenderState(D3DRS_DESTBLEND, D3DBLEND_ONE)
+    Call LucesRedondas.RenderGlowAll(min_x, max_x, min_y, max_y, start_x, start_y)
+    Call SpriteBatch.Flush
+    Call DirectDevice.SetRenderState(D3DRS_SRCBLEND, saved_src_blend)
+    Call DirectDevice.SetRenderState(D3DRS_DESTBLEND, saved_dest_blend)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_COLOROP, saved_color_op)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_COLORARG1, saved_color_arg)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_ALPHAOP, saved_alpha_op)
+    Call DirectDevice.SetTextureStageState(0, D3DTSS_ALPHAARG1, saved_alpha_arg)
+    Call DirectDevice.SetRenderState(D3DRS_ALPHATESTENABLE, saved_alpha_test)
+    Exit Sub
+RenderFloorLightGlows_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.RenderFloorLightGlows", Erl)
+    Resume Next
+End Sub
+
 Sub MapUpdateGlobalLightRender()
     On Error GoTo MapUpdateGlobalLight_Err
     Dim x    As Integer, y As Integer
@@ -391,8 +542,6 @@ Sub MapUpdateGlobalLightRender()
             End With
         Next x
     Next y
-    Call LucesRedondas.LightRenderAll(MinX, MinY, MaxX, MaxY) '(MinX, MinY, MaxX, MaxY)
-    Call LucesCuadradas.Light_Render_All(MinX, MinY, MaxX, MaxY)  '(MinX, MinY, MaxX, MaxY)
     Exit Sub
 MapUpdateGlobalLight_Err:
     ' Call RegistrarError(Err.Number, Err.Description, "TileEngine_Map.MapUpdateGlobalLightRender", Erl)

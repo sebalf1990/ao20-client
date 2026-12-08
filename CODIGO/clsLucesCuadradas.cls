@@ -214,11 +214,13 @@ End Function
 Public Sub Light_Render_All(ByVal MinX As Long, ByVal MinY As Long, ByVal MaxX As Long, ByVal MaxY As Long)
     On Error GoTo Light_Render_All_Err
     Dim loop_counter As Long
-    For loop_counter = 1 To light_count
+    Dim total_range As Long
+    For loop_counter = 1 To light_last
         If light_list(loop_counter).active Then
-            If light_list(loop_counter).map_x + light_list(loop_counter).range > MinX And light_list(loop_counter).map_x - light_list(loop_counter).range < MaxX And light_list( _
-                    loop_counter).map_y + light_list(loop_counter).range > MinY And light_list(loop_counter).map_y - light_list(loop_counter).range < MaxY Then
-                Light_Render loop_counter
+            total_range = light_list(loop_counter).range + SQUARE_LIGHT_FADE_TILES
+            If light_list(loop_counter).map_x + total_range > MinX And light_list(loop_counter).map_x - total_range < maxX And _
+               light_list(loop_counter).map_y + total_range > MinY And light_list(loop_counter).map_y - total_range < MaxY Then
+                Call Light_Render(loop_counter)
             End If
         End If
     Next loop_counter
@@ -228,92 +230,99 @@ Light_Render_All_Err:
     Resume Next
 End Sub
 
+Public Sub RenderGlowAll(ByVal min_x As Long, ByVal max_x As Long, ByVal min_y As Long, ByVal max_y As Long, ByVal start_x As Long, ByVal start_y As Long)
+    On Error GoTo RenderGlowAll_Err
+    Dim light_index As Long
+    Dim range_tiles As Long
+    Dim center_x    As Single
+    Dim center_y    As Single
+    For light_index = 1 To light_last
+        With light_list(light_index)
+            If .active Then
+                range_tiles = .range + SQUARE_LIGHT_FADE_TILES
+                If range_tiles > GLOW_MAX_RANGE_TILES Then range_tiles = GLOW_MAX_RANGE_TILES
+                If .map_x + range_tiles >= min_x And .map_x - range_tiles <= max_x And .map_y + range_tiles >= min_y And .map_y - range_tiles <= max_y Then
+                    center_x = start_x + (.map_x - min_x) * TilePixelWidth + TilePixelWidth \ 2
+                    center_y = start_y + (.map_y - min_y) * TilePixelHeight + TilePixelHeight \ 2
+                    Call RenderLightGlow(center_x, center_y, range_tiles * TilePixelWidth + TilePixelWidth \ 2, .color, True)
+                End If
+            End If
+        End With
+    Next light_index
+    Exit Sub
+RenderGlowAll_Err:
+    Call RegistrarError(Err.Number, Err.Description, "clsLucesCuadradas.RenderGlowAll", Erl)
+    Resume Next
+End Sub
+
 Private Sub Light_Render(ByVal light_index As Long)
     On Error GoTo Light_Render_Err
-    'menduz
-    Dim min_x As Integer
-    Dim min_y As Integer
-    Dim max_x As Integer
-    Dim max_y As Integer
-    Dim x     As Integer
-    Dim y     As Integer
-    Dim ia    As Single
-    Dim i     As Integer
-    Dim color As RGBA
-    'Set up light borders
-    min_x = light_list(light_index).map_x - light_list(light_index).range
-    min_y = light_list(light_index).map_y - light_list(light_index).range
-    max_x = light_list(light_index).map_x + light_list(light_index).range
-    max_y = light_list(light_index).map_y + light_list(light_index).range
-    'Set color
-    color = light_list(light_index).color
-    color.A = 255
-    MapData(light_list(light_index).map_x, light_list(light_index).map_y).light_value(0) = color
-    MapData(light_list(light_index).map_x, light_list(light_index).map_y).light_value(1) = color
-    MapData(light_list(light_index).map_x, light_list(light_index).map_y).light_value(2) = color
-    MapData(light_list(light_index).map_x, light_list(light_index).map_y).light_value(3) = color
-    'Arrange corners
-    'NE
-    If InMapBounds(min_x, min_y) Then
-        MapData(min_x, min_y).light_value(2) = color
-    End If
-    'NW
-    If InMapBounds(max_x, min_y) Then
-        MapData(max_x, min_y).light_value(0) = color
-    End If
-    'SW
-    If InMapBounds(max_x, max_y) Then
-        MapData(max_x, max_y).light_value(1) = color
-    End If
-    'SE
-    If InMapBounds(min_x, max_y) Then
-        MapData(min_x, max_y).light_value(3) = color
-    End If
-    'Arrange borders
-    'Upper border
-    For x = min_x + 1 To max_x - 1
-        If InMapBounds(x, min_y) Then
-            MapData(x, min_y).light_value(0) = color
-            MapData(x, min_y).light_value(2) = color
-        End If
-    Next x
-    'Lower border
-    For x = min_x + 1 To max_x - 1
-        If InMapBounds(x, max_y) Then
-            MapData(x, max_y).light_value(1) = color
-            MapData(x, max_y).light_value(3) = color
-        End If
-    Next x
-    'Left border
-    For y = min_y + 1 To max_y - 1
-        If InMapBounds(min_x, y) Then
-            MapData(min_x, y).light_value(2) = color
-            MapData(min_x, y).light_value(3) = color
-        End If
-    Next y
-    'Right border
-    For y = min_y + 1 To max_y - 1
-        If InMapBounds(max_x, y) Then
-            MapData(max_x, y).light_value(0) = color
-            MapData(max_x, y).light_value(1) = color
-        End If
-    Next y
-    'Set the inner part of the light
-    For x = min_x + 1 To max_x - 1
-        For y = min_y + 1 To max_y - 1
+    Dim min_x       As Integer
+    Dim min_y       As Integer
+    Dim max_x       As Integer
+    Dim max_y       As Integer
+    Dim x           As Integer
+    Dim y           As Integer
+    Dim total_range As Integer
+    Dim light_x     As Long
+    Dim light_y     As Long
+    Dim core_size   As Long
+    Dim fade_size   As Long
+    Dim light_color As RGBA
+    light_color = light_list(light_index).color
+    light_color.A = 255
+    total_range = light_list(light_index).range + SQUARE_LIGHT_FADE_TILES
+    light_x = CLng(light_list(light_index).map_x) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS \ 2
+    light_y = CLng(light_list(light_index).map_y) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS \ 2
+    core_size = CLng(light_list(light_index).range) * LIGHT_TILE_PIXELS - LIGHT_TILE_PIXELS \ 2
+    If core_size < 0 Then core_size = 0
+    fade_size = (CLng(total_range) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS \ 2) - core_size
+    min_x = light_list(light_index).map_x - total_range
+    min_y = light_list(light_index).map_y - total_range
+    max_x = light_list(light_index).map_x + total_range
+    max_y = light_list(light_index).map_y + total_range
+    For y = min_y To max_y
+        For x = min_x To max_x
             If InMapBounds(x, y) Then
-                MapData(x, y).light_value(0) = color
-                MapData(x, y).light_value(1) = color
-                MapData(x, y).light_value(2) = color
-                MapData(x, y).light_value(3) = color
+                With MapData(x, y)
+                    .light_value(0) = CalculateSquareLight(light_x, light_y, CLng(x) * LIGHT_TILE_PIXELS, CLng(y) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS, core_size, fade_size, .light_value(0), light_color)
+                    .light_value(1) = CalculateSquareLight(light_x, light_y, CLng(x) * LIGHT_TILE_PIXELS, CLng(y) * LIGHT_TILE_PIXELS, core_size, fade_size, .light_value(1), light_color)
+                    .light_value(2) = CalculateSquareLight(light_x, light_y, CLng(x) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS, CLng(y) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS, core_size, fade_size, .light_value(2), light_color)
+                    .light_value(3) = CalculateSquareLight(light_x, light_y, CLng(x) * LIGHT_TILE_PIXELS + LIGHT_TILE_PIXELS, CLng(y) * LIGHT_TILE_PIXELS, core_size, fade_size, .light_value(3), light_color)
+                End With
             End If
-        Next y
-    Next x
+        Next x
+    Next y
     Exit Sub
 Light_Render_Err:
     Call RegistrarError(Err.Number, Err.Description, "clsLucesCuadradas.Light_Render", Erl)
     Resume Next
 End Sub
+
+Private Function CalculateSquareLight(ByVal light_x As Long, _
+                                      ByVal light_y As Long, _
+                                      ByVal vertex_x As Long, _
+                                      ByVal vertex_y As Long, _
+                                      ByVal core_size As Long, _
+                                      ByVal fade_size As Long, _
+                                      ByRef tile_light As RGBA, _
+                                      ByRef light_color As RGBA) As RGBA
+    On Error GoTo CalculateSquareLight_Err
+    Dim vertex_distance As Long
+    vertex_distance = Abs(light_x - vertex_x)
+    If Abs(light_y - vertex_y) > vertex_distance Then vertex_distance = Abs(light_y - vertex_y)
+    If vertex_distance <= core_size Then
+        CalculateSquareLight = light_color
+    ElseIf vertex_distance < core_size + fade_size Then
+        Call LerpRGBA(CalculateSquareLight, light_color, tile_light, (vertex_distance - core_size) / fade_size)
+    Else
+        CalculateSquareLight = tile_light
+    End If
+    Exit Function
+CalculateSquareLight_Err:
+    Call RegistrarError(Err.Number, Err.Description, "clsLucesCuadradas.CalculateSquareLight", Erl)
+    Resume Next
+End Function
 
 Private Function Light_Next_Open() As Long
     On Error GoTo ErrorHandler:
@@ -352,6 +361,15 @@ Public Function Light_Find(ByVal id As Long) As Long
     Exit Function
 ErrorHandler:
     Light_Find = 0
+End Function
+
+Public Function BuildLightId(ByVal map_x As Integer, ByVal map_y As Integer) As Long
+    On Error GoTo BuildLightId_Err
+    BuildLightId = CLng(map_x) * LIGHT_ID_ROW_FACTOR + map_y
+    Exit Function
+BuildLightId_Err:
+    Call RegistrarError(Err.Number, Err.Description, "clsLucesCuadradas.BuildLightId", Erl)
+    Resume Next
 End Function
 
 Public Function Light_Remove_All() As Boolean
@@ -396,74 +414,6 @@ End Sub
 
 Private Sub Light_Erase(ByVal light_index As Long)
     On Error GoTo Light_Erase_Err
-    'Correctly erases a light
-    Dim min_x As Integer
-    Dim min_y As Integer
-    Dim max_x As Integer
-    Dim max_y As Integer
-    Dim x     As Integer
-    Dim y     As Integer
-    'Set up light borders
-    min_x = light_list(light_index).map_x - light_list(light_index).range
-    min_y = light_list(light_index).map_y - light_list(light_index).range
-    max_x = light_list(light_index).map_x + light_list(light_index).range
-    max_y = light_list(light_index).map_y + light_list(light_index).range
-    'Arrange corners
-    'NE
-    If InMapBounds(min_x, min_y) Then
-        MapData(min_x, min_y).light_value(2) = COLOR_EMPTY
-    End If
-    'NW
-    If InMapBounds(max_x, min_y) Then
-        MapData(max_x, min_y).light_value(0) = COLOR_EMPTY
-    End If
-    'SW
-    If InMapBounds(max_x, max_y) Then
-        MapData(max_x, max_y).light_value(1) = COLOR_EMPTY
-    End If
-    'SE
-    If InMapBounds(min_x, max_y) Then
-        MapData(min_x, max_y).light_value(3) = COLOR_EMPTY
-    End If
-    'Arrange borders
-    'Upper border
-    For x = min_x + 1 To max_x - 1
-        If InMapBounds(x, min_y) Then
-            MapData(x, min_y).light_value(2) = COLOR_EMPTY
-        End If
-    Next x
-    'Lower border
-    For x = min_x + 1 To max_x - 1
-        If InMapBounds(x, max_y) Then
-            MapData(x, max_y).light_value(1) = COLOR_EMPTY
-            MapData(x, max_y).light_value(3) = COLOR_EMPTY
-        End If
-    Next x
-    'Left border
-    For y = min_y + 1 To max_y - 1
-        If InMapBounds(min_x, y) Then
-            MapData(min_x, y).light_value(2) = COLOR_EMPTY
-            MapData(min_x, y).light_value(3) = COLOR_EMPTY
-        End If
-    Next y
-    'Right border
-    For y = min_y + 1 To max_y - 1
-        If InMapBounds(max_x, y) Then
-            MapData(max_x, y).light_value(0) = COLOR_EMPTY
-            MapData(max_x, y).light_value(1) = COLOR_EMPTY
-        End If
-    Next y
-    'Set the inner part of the light
-    For x = min_x + 1 To max_x - 1
-        For y = min_y + 1 To max_y - 1
-            If InMapBounds(x, y) Then
-                MapData(x, y).light_value(0) = COLOR_EMPTY
-                MapData(x, y).light_value(1) = COLOR_EMPTY
-                MapData(x, y).light_value(2) = COLOR_EMPTY
-                MapData(x, y).light_value(3) = COLOR_EMPTY
-            End If
-        Next y
-    Next x
     UpdateLights = True
     Exit Sub
 Light_Erase_Err:
