@@ -5282,7 +5282,7 @@ Private Sub HandleQuestDetails()
     Dim tmplong As Long
     tmplong = Reader.ReadInt32
     If tmplong <> 0 Then
-        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , "Oro")
+        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_ORO"))
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 12
         subelemento.SubItems(3) = 0
@@ -5290,7 +5290,7 @@ Private Sub HandleQuestDetails()
     End If
     tmplong = Reader.ReadInt32
     If tmplong <> 0 Then
-        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , "Experiencia")
+        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_EXPERIENCIA"))
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 608
         subelemento.SubItems(3) = 1
