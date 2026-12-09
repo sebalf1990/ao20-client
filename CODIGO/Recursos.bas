@@ -2492,12 +2492,13 @@ Public Sub CargarNPCsMapData()
     fh = 0
     binPath = App.path & "\..\Recursos\OUTPUT\QuestNPCsMapData.bin"
 
+    ' Dimension first so LBound/UBound in DibujarMiniMapa never hit an undimensioned array
+    ReDim ListNPCMapData(1 To MAP_NPC_DATA_INITIAL_SIZE) As t_MapNpc
+
     If LenB(dir$(binPath)) = 0 Then
         Call RegistrarError(53, "No existe el archivo: " & binPath, "Recursos.CargarNPCsMapData", 0)
         Exit Sub
     End If
-
-    ReDim ListNPCMapData(1 To MAP_NPC_DATA_INITIAL_SIZE) As t_MapNpc
 
     fh = FreeFile
     Open binPath For Binary As fh
