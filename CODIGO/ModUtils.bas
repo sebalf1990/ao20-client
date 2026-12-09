@@ -1303,10 +1303,12 @@ Public Sub DibujarMiniMapa()
         ' Asignar Picture desde el cache: GDI clona el handle, no lee disco.
         Set frmMain.MiniMap.Picture = CachedMinimapPicture
     End If
-    ' Paint NPCs on minimap
-    If ListNPCMapData(ResourceMap).NpcCount > 0 And CenteredMinimap = 0 Then
+    ' Paint NPCs on minimap (guards ported from upstream 47bbd879: ResourceMap out of range raised error 9)
+    If CenteredMinimap = 0 And ResourceMap >= LBound(ListNPCMapData) And ResourceMap <= UBound(ListNPCMapData) Then
+      If ListNPCMapData(ResourceMap).NpcCount > 0 Then
         Dim i As Long
         For i = 1 To MAX_QUESTNPCS_VISIBLE
+            If ListNPCMapData(ResourceMap).NpcList(i).NPCNumber > 0 Then
             Dim PosX As Long
             Dim PosY As Long
             PosX = ListNPCMapData(ResourceMap).NpcList(i).Position.x
@@ -1332,7 +1334,9 @@ Public Sub DibujarMiniMapa()
             Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY + 2, &H808080)
             Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY + 1, &H808080)
             Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY, &H808080)
+            End If
         Next i
+      End If
     End If
     ' --- Radar (puntos por categoria, fill + border configurables) ---
     If CenteredMinimap = 0 Then
