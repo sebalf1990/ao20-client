@@ -470,6 +470,8 @@ Public Function HandleIncomingData(ByVal message As Network.Reader) As Boolean
                 Call HandleGuildConfig
             Case ServerPacketID.eShowPickUpObj
                 Call HandleShowPickUpObj
+            Case ServerPacketID.eAutoCombatState
+                Call HandleAutoCombatState
                 #If PYMMO = 0 Then
                 Case ServerPacketID.eAccountCharacterList
                     Call HandleAccountCharacterList
@@ -846,6 +848,7 @@ Public Sub HandleDisconnect()
     UserStats.estado = 0
     Group.Clear
     InviCounter = 0
+    AutoCombatState = e_AutoCombatState.e_AutoCombatOff
     frmMain.Contadores.enabled = False
     InvasionActual = 0
     frmMain.Evento.enabled = False
@@ -2207,6 +2210,7 @@ Private Sub HandleMostrarCuenta()
         UserParalizado = False
         UserInmovilizado = False
         UserStopped = False
+        AutoCombatState = e_AutoCombatState.e_AutoCombatOff
         InvasionActual = 0
         frmMain.Evento.enabled = False
         'BUG CLONES
@@ -5690,6 +5694,14 @@ Private Sub HandleLegionarySecure()
         frmMain.ImgLegionarySecure = LoadInterface("boton-demonio-off.bmp")
     End If
     Call Refresh_FullscreenButtons
+End Sub
+
+Private Sub HandleAutoCombatState()
+    On Error GoTo HandleAutoCombatState_Err
+    AutoCombatState = reader.ReadInt8
+    Exit Sub
+HandleAutoCombatState_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleAutoCombatState", Erl)
 End Sub
 
 Private Sub HandleStopped()

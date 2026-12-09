@@ -794,5 +794,7 @@
     "BOTON_REPORTAR_BUG_WEB" : "Reportar bug (web)",
     "CRAFTEO_ITEM_CON_ELEMENTO" : "No podés usar objetos con elemento en la mesa de crafteo.",
     "MENSAJE_MAPA_ENTREGA" : "Mapa de entrega: ",
-    "MENSAJE_ENTREGAR_A" : "Entregar a: "
+    "MENSAJE_ENTREGAR_A" : "Entregar a: ",
+    "LBL_TOGGLE_AUTO_COMBAT": "Acción automática (NPC)",
+    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ACTIVO]"
 }

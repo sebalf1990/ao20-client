@@ -40,6 +40,18 @@ Public g_viewport_logical_top    As Long
 Public g_viewport_logical_width  As Long
 Public g_viewport_logical_height As Long
 
+Public Enum e_AutoCombatState
+    e_AutoCombatOff = 0
+    e_AutoCombatArmed = 1
+    e_AutoCombatRepeating = 2
+    e_AutoCombatMeditating = 3
+End Enum
+
+Public AutoCombatState As e_AutoCombatState
+
+Public Const AUTOCOMBAT_LABEL_X As Integer = 10
+Public Const AUTOCOMBAT_LABEL_Y As Integer = 580
+
 Public Enum tMacro
     dobleclick = 1
     Coordenadas = 2
