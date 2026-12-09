@@ -22,8 +22,9 @@ Const FrameHeight = 32
 Const AnimationSpeed = 0.03
 Const HideShowRectWidth = 10
 Const HideShowRectHeight = 40
-Public Const HideArrowGrh = 100842
-Const ShowArrowGrh = 100841
+' AO20: 100841/100842 come with the official 2026-12 graphics pack (our NumGrh is 95022); keep the old arrow until then.
+Public Const HideArrowGrh = 29548
+Const ShowArrowGrh = 29549
 
 Public Type t_GroupEntry
     charindex As Integer
