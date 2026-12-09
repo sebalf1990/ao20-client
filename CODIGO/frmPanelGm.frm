@@ -1917,6 +1917,7 @@ Attribute VB_Exposed = False
 '
 '
 Option Explicit
+Public IsSyncingAppearance As Boolean
 Dim nick         As String
 Dim tmp          As String
 Dim tmpUser      As String
@@ -3162,7 +3163,16 @@ Private Sub txtArma_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtArma_Change()
-    Call ParseUserCommand("/MOD YO" & " Arma " & txtArma.text)
+    Call SendSelfAppearanceMod("Arma", txtArma.Text)
+End Sub
+
+Private Sub SendSelfAppearanceMod(ByVal partName As String, ByVal partValue As String)
+    On Error GoTo SendSelfAppearanceMod_Err
+    If IsSyncingAppearance Then Exit Sub
+    Call ParseUserCommand("/MOD YO " & partName & " " & partValue)
+    Exit Sub
+SendSelfAppearanceMod_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmPanelGm.SendSelfAppearanceMod", Erl)
 End Sub
 
 Private Sub txtBodyYo_KeyPress(KeyAscii As Integer)
@@ -3170,7 +3180,7 @@ Private Sub txtBodyYo_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtBodyYo_Change()
-    Call ParseUserCommand("/MOD YO" & " Body " & txtBodyYo.text)
+    Call SendSelfAppearanceMod("Body", txtBodyYo.Text)
 End Sub
 
 Private Sub txtCasco_KeyPress(KeyAscii As Integer)
@@ -3178,7 +3188,7 @@ Private Sub txtCasco_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtCasco_Change()
-    Call ParseUserCommand("/MOD YO" & " Casco " & txtCasco.text)
+    Call SendSelfAppearanceMod("Casco", txtCasco.Text)
 End Sub
 
 Private Sub txtEscudo_KeyPress(KeyAscii As Integer)
@@ -3186,7 +3196,7 @@ Private Sub txtEscudo_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtEscudo_Change()
-    Call ParseUserCommand("/MOD YO" & " Escudo " & txtEscudo.text)
+    Call SendSelfAppearanceMod("Escudo", txtEscudo.Text)
 End Sub
 
 Private Sub txtHeadNumero_KeyPress(KeyAscii As Integer)
@@ -3194,7 +3204,7 @@ Private Sub txtHeadNumero_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub txtHeadNumero_Change()
-    Call ParseUserCommand("/MOD YO" & " Head " & txtHeadNumero.text)
+    Call SendSelfAppearanceMod("Head", txtHeadNumero.Text)
 End Sub
 
 Private Sub txtMod_KeyPress(KeyAscii As Integer)

@@ -234,6 +234,7 @@ cantidad_KeyPress_Err:
 End Sub
 
 Private Sub cmdMas_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+    cantidad.Text = CStr(val(cantidad.Text) + 1)
     m_Increment = 1
     tmrNumber.Interval = 30
     tmrNumber.enabled = True
@@ -422,7 +423,7 @@ Private Sub InvBoveda_ItemDropped(ByVal Drag As Integer, ByVal Drop As Integer, 
         ' Si lo soltó dentro del inventario
         If Drop > 0 Then
             ' Retiramos el item
-            Call WriteBankExtractItem(Drag, min(val(cantidad.text), InvBoveda.Amount(InvBoveda.SelectedItem)), Drop)
+            Call WriteBankExtractItem(Drag, min(val(cantidad.Text), InvBoveda.Amount(Drag)), Drop)
         End If
     End If
     Exit Sub
@@ -444,7 +445,7 @@ Private Sub InvBankUsu_ItemDropped(ByVal Drag As Integer, ByVal Drop As Integer,
         ' Si lo soltó dentro de la bóveda
         If Drop > 0 Then
             ' Depositamos el item
-            Call WriteBankDeposit(Drag, min(val(cantidad.text), InvBankUsu.Amount(InvBankUsu.SelectedItem)), Drop)
+            Call WriteBankDeposit(Drag, min(val(cantidad.Text), InvBankUsu.Amount(Drag)), Drop)
         End If
     End If
     Exit Sub
@@ -465,12 +466,11 @@ End Sub
 Private Sub tmrNumber_Timer()
     On Error GoTo tmrNumber_Timer_Err
     Const MIN_NUMBER = 1
-    Const MAX_NUMBER = 10000
     cantidad.text = val(cantidad.text) + m_Increment
     If val(cantidad.text) < MIN_NUMBER Then
         cantidad.text = MIN_NUMBER
-    ElseIf val(cantidad.text) > MAX_NUMBER Then
-        cantidad.text = MAX_NUMBER
+    ElseIf val(cantidad.Text) > MAX_INVENTORY_OBJS Then
+        cantidad.Text = MAX_INVENTORY_OBJS
     End If
     cantidad.text = format$(val(cantidad.text))
     If m_Interval > 1 Then

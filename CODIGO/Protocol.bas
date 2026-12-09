@@ -557,6 +557,7 @@ Private Sub HandleLogged()
     UserCiego = False
     EngineRun = True
     UserDescansar = False
+    UserRestStopPending = False
     Nombres = True
     Pregunta = False
     frmMain.panelInf.Picture = LoadInterface("ventanaprincipal_stats.bmp")
@@ -686,11 +687,11 @@ HandleMacroTrabajoToggle_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleMacroTrabajoToggle", Erl)
 End Sub
 
-''
-' Handles the Disconnect message.
 Public Sub HandleDisconnect()
     On Error GoTo HandleDisconnect_Err
     Dim i As Long
+    Call ResetWorldTimeIndex
+    EsGM = False
     If (Not Reader Is Nothing) Then
         FullLogout = Reader.ReadBool
     End If
@@ -816,6 +817,7 @@ Public Sub HandleDisconnect()
     pausa = False
     UserMeditar = False
     UserDescansar = False
+    UserRestStopPending = False
     UserNavegando = False
     UserMontado = False
     UserNadando = False
@@ -901,8 +903,8 @@ End Sub
 ' Handles the BankEnd message.
 Private Sub HandleBankEnd()
     On Error GoTo HandleBankEnd_Err
-    'Unload frmBancoObj
     Comerciando = False
+    If frmBancoObj.visible Then Unload frmBancoObj
     Exit Sub
 HandleBankEnd_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleBankEnd", Erl)
@@ -2775,8 +2777,7 @@ Private Sub HandleObjectCreate()
         End If
     End If
     If ObjData(ObjIndex).CreaParticulaPiso <> 0 Then
-        MapData(x, y).particle_group = 0
-        General_Particle_Create ObjData(ObjIndex).CreaParticulaPiso, x, y, -1
+        Call Graficos_Particulas.EnsureFloorParticle(ObjData(ObjIndex).CreaParticulaPiso, x, y)
     End If
     Exit Sub
 HandleObjectCreate_Err:
@@ -2813,11 +2814,11 @@ Private Sub HandleObjectDelete()
         MapData(x, y).luz.Rango = 0
         ' LucesCuadradas.Light_Render_All
     End If
-    MapData(x, y).ObjGrh.GrhIndex = 0
-    MapData(x, y).OBJInfo.ObjIndex = 0
     If ObjData(MapData(x, y).OBJInfo.ObjIndex).CreaParticulaPiso <> 0 Then
-        Graficos_Particulas.Particle_Group_Remove (MapData(x, y).particle_group)
+        Call Graficos_Particulas.Particle_Group_Remove(MapData(x, y).particle_group)
     End If
+    MapData(x, y).ObjGrh.grhIndex = 0
+    MapData(x, y).OBJInfo.ObjIndex = 0
     Exit Sub
 HandleObjectDelete_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleObjectDelete", Erl)
@@ -3226,8 +3227,6 @@ Private Sub HandleCharAtaca()
     Dim danio       As Long
     Dim AnimAttack  As Integer
     Dim AnimAttack2 As Integer
-    Dim oldWalk     As Grh
-    Dim keepStart   As Long
 
     NpcIndex = Reader.ReadInt16()
     VictimIndex = Reader.ReadInt16()
@@ -3288,17 +3287,11 @@ Private Sub HandleCharAtaca()
 
         ' --- resto de tu lógica igual ---
         If AnimAttack > 0 Then
-            oldWalk = .Body.Walk(.Heading)
             .AnimatingBody = AnimAttack
             .Idle = False
             .Body = BodyData(.AnimatingBody)
             .Body.Walk(.Heading).Loops = 0
-            If oldWalk.started > 0 And .Moving Then
-                keepStart = SyncGrhPhase(oldWalk, .Body.Walk(.Heading).GrhIndex)
-            Else
-                keepStart = FrameTime
-            End If
-            .Body.Walk(.Heading).started = keepStart
+            .Body.Walk(.Heading).started = FrameTime
             If Not .MovArmaEscudo Then
                 If .Arma.WeaponWalk(.Heading).GrhIndex <> 0 Then
                     .Arma.WeaponWalk(.Heading).Loops = 0
@@ -3317,17 +3310,11 @@ Private Sub HandleCharAtaca()
             End If
         End If
         If AnimAttack2 > 0 And IsAmphibianOverWater(NpcIndex) Then
-            oldWalk = .Body.Walk(.Heading)
             .AnimatingBody = AnimAttack2
             .Idle = False
             .Body = BodyData(.AnimatingBody)
             .Body.Walk(.Heading).Loops = 0
-            If oldWalk.started > 0 And .Moving Then
-                keepStart = SyncGrhPhase(oldWalk, .Body.Walk(.Heading).GrhIndex)
-            Else
-                keepStart = FrameTime
-            End If
-            .Body.Walk(.Heading).started = keepStart
+            .Body.Walk(.Heading).started = FrameTime
             If Not .MovArmaEscudo Then
                 If .Arma.WeaponWalk(.Heading).GrhIndex <> 0 Then
                     .Arma.WeaponWalk(.Heading).Loops = 0
@@ -3620,6 +3607,7 @@ Private Sub HandleChangeBankSlot()
         .Amount = Reader.ReadInt16()
         .Valor = Reader.ReadInt32()
         .PuedeUsar = Reader.ReadInt8()
+        If Slot < 1 Or Slot > frmBancoObj.InvBoveda.MaxSlots Then Exit Sub
         If .ObjIndex > 0 Then
             .Name = ObjData(.ObjIndex).Name
             .GrhIndex = ObjData(.ObjIndex).GrhIndex
@@ -3856,12 +3844,11 @@ errhandler:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleAlquimiaObjects", Erl)
 End Sub
 
-''
-' Handles the RestOK message.
 Private Sub HandleRestOK()
     'Remove packet ID
     On Error GoTo HandleRestOK_Err
     UserDescansar = Not UserDescansar
+    UserRestStopPending = False
     Exit Sub
 HandleRestOK_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleRestOK", Erl)
@@ -4765,11 +4752,13 @@ Private Sub HandleShowGMPanelForm()
     #If DEBUGGING = 1 Then
         frmPanelgm.FraControlMacros.visible = False
     #End If
+    frmPanelgm.IsSyncingAppearance = True
     frmPanelgm.txtHeadNumero = Reader.ReadInt16
     frmPanelgm.txtBodyYo = Reader.ReadInt16
     frmPanelgm.txtCasco = Reader.ReadInt16
     frmPanelgm.txtArma = Reader.ReadInt16
     frmPanelgm.txtEscudo = Reader.ReadInt16
+    frmPanelgm.IsSyncingAppearance = False
     frmPanelgm.Show vbModeless, GetGameplayForm()
     MiCargo = charlist(UserCharIndex).priv
     Select Case MiCargo ' Ajustar privilejios
@@ -5293,17 +5282,19 @@ Private Sub HandleQuestDetails()
     Dim tmplong As Long
     tmplong = Reader.ReadInt32
     If tmplong <> 0 Then
-        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , "Oro")
+        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_ORO"))
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 12
         subelemento.SubItems(3) = 0
+        subelemento.SubItems(4) = "typeObj"
     End If
     tmplong = Reader.ReadInt32
     If tmplong <> 0 Then
-        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , "Experiencia")
+        Set subelemento = FrmQuests.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_EXPERIENCIA"))
         subelemento.SubItems(1) = BeautifyBigNumber(tmplong)
         subelemento.SubItems(2) = 608
         subelemento.SubItems(3) = 1
+        subelemento.SubItems(4) = "typeObj"
     End If
     tmpByte = Reader.ReadInt8 'reward objs
     If tmpByte Then

@@ -209,7 +209,7 @@ Private Sub OpcionImg_Click(Index As Integer)
                 frmMain.SendTxtCmsg.SetFocus
             End If
         Case 3
-            frmRetos.Show
+            frmRetos.Show , GetGameplayForm()
             frmRetos.Jugador(1).text = targetName
         Case 4
             Call ParseUserCommand("/DENUNCIAR " & targetName)

@@ -442,6 +442,7 @@
 	"MENSAJE_CLASE": "Class",
 	"MENSAJE_NIVEL": "Level",
 	"MENSAJE_ORO": "Gold",
+	"MENSAJE_EXPERIENCIA": "Experience",
 	"MENSAJE_BANCO": "Bank",
 	"MENSAJE_CLAN": "Guild",
 	"MENSAJE_EJERCITO_ARMADA_REAL": "Army: Royal Navy",
@@ -789,5 +790,6 @@
     "MSG_ADD_TO_ALBUM_COLLECTION" : "Add to collection",
     "CAPTION_CARD_VIEWER" : "Card Viewer",
     "TOOLTIP_DISCORD" : "Community Discord",
-    "BOTON_REPORTAR_BUG_WEB" : "Report a bug (web)"
+    "BOTON_REPORTAR_BUG_WEB" : "Report a bug (web)",
+    "CRAFTEO_ITEM_CON_ELEMENTO" : "You can't use elemental items on the crafting table."
 }

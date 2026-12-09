@@ -560,7 +560,7 @@ Private Sub ListViewQuest_ItemClick(ByVal Item As MSComctlLib.ListItem)
             End If
             ' Limpiamos y mostramos los requisitos
             FrmQuestInfo.Text1.text = ""
-            Call AddtoRichTextBox(Text1, finalDesc, 128, 128, 128)
+            Call AddtoRichTextBox2(Text1, finalDesc, 128, 128, 128, False, False, True, rtfCenter)
             Call PlayQuestDescAudio(questIndex)
         End With
         If UBound(QuestList(QuestIndex).RequiredNPC) > 0 Then 'Hay NPCs
@@ -594,13 +594,13 @@ Private Sub ListViewQuest_ItemClick(ByVal Item As MSComctlLib.ListItem)
             subelemento.SubItems(3) = 2
         Next i
         If QuestList(QuestIndex).RewardGLD <> 0 Then
-            Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , "Oro")
+            Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_ORO"))
             subelemento.SubItems(1) = BeautifyBigNumber(QuestList(QuestIndex).RewardGLD)
             subelemento.SubItems(2) = 12
             subelemento.SubItems(3) = 0
         End If
         If QuestList(QuestIndex).RewardEXP <> 0 Then
-            Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , "Experiencia")
+            Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_EXPERIENCIA"))
             subelemento.SubItems(1) = BeautifyBigNumber(QuestList(QuestIndex).RewardEXP)
             subelemento.SubItems(2) = 608
             subelemento.SubItems(3) = 1
@@ -671,11 +671,11 @@ Private Sub lstQuests_Click()
         subelemento.SubItems(2) = QuestList(QuestIndex).RequiredSpellList(i)
         subelemento.SubItems(3) = 2
     Next i
-    Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , "Oro")
+    Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_ORO"))
     subelemento.SubItems(1) = QuestList(QuestIndex).RewardGLD
     subelemento.SubItems(2) = 12
     subelemento.SubItems(3) = 0
-    Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , "Experiencia")
+    Set subelemento = FrmQuestInfo.ListView2.ListItems.Add(, , JsonLanguage.Item("MENSAJE_EXPERIENCIA"))
     subelemento.SubItems(1) = QuestList(QuestIndex).RewardEXP
     subelemento.SubItems(2) = 608
     subelemento.SubItems(3) = 1

@@ -442,6 +442,7 @@
   "MENSAJE_CLASE": "Classe",
   "MENSAJE_NIVEL": "Niveau",
   "MENSAJE_ORO": "Or",
+  "MENSAJE_EXPERIENCIA": "Expérience",
   "MENSAJE_BANCO": "Banque",
   "MENSAJE_CLAN": "Clan",
   "MENSAJE_EJERCITO_ARMADA_REAL": "Armée : Armada Royale",
@@ -789,5 +790,6 @@
   "MSG_ADD_TO_ALBUM_COLLECTION" : "Ajouter à la collection",
   "CAPTION_CARD_VIEWER" : "Visualiseur de cartes",
   "TOOLTIP_DISCORD" : "Discord de la communauté",
-  "BOTON_REPORTAR_BUG_WEB" : "Signaler un bug (web)"
+  "BOTON_REPORTAR_BUG_WEB" : "Signaler un bug (web)",
+  "CRAFTEO_ITEM_CON_ELEMENTO" : "Vous ne pouvez pas utiliser d'objets élémentaires sur la table d'artisanat."
 }

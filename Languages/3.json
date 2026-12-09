@@ -442,6 +442,7 @@
   "MENSAJE_CLASE": "Classe",
   "MENSAJE_NIVEL": "Nível",
   "MENSAJE_ORO": "Ouro",
+  "MENSAJE_EXPERIENCIA": "Experiência",
   "MENSAJE_BANCO": "Banco",
   "MENSAJE_CLAN": "Clan",
   "MENSAJE_EJERCITO_ARMADA_REAL": "Exército: Armada Real",
@@ -789,5 +790,6 @@
   "MSG_ADD_TO_ALBUM_COLLECTION" : "Adicionar à coleção",
   "CAPTION_CARD_VIEWER" : "Visualizador de cartas",
   "TOOLTIP_DISCORD" : "Discord da comunidade",
-  "BOTON_REPORTAR_BUG_WEB" : "Reportar bug (web)"
+  "BOTON_REPORTAR_BUG_WEB" : "Reportar bug (web)",
+  "CRAFTEO_ITEM_CON_ELEMENTO" : "Você não pode usar objetos com elemento na mesa de criação."
 }

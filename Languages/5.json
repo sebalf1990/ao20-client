@@ -442,6 +442,7 @@
   "MENSAJE_CLASE": "Classe",
   "MENSAJE_NIVEL": "Livello",
   "MENSAJE_ORO": "Oro",
+  "MENSAJE_EXPERIENCIA": "Esperienza",
   "MENSAJE_BANCO": "Banca",
   "MENSAJE_CLAN": "Clan",
   "MENSAJE_EJERCITO_ARMADA_REAL": "Esercito: Armada Reale",
@@ -789,5 +790,6 @@
   "MSG_ADD_TO_ALBUM_COLLECTION" : "Aggiungi alla collezione",
   "CAPTION_CARD_VIEWER" : "Visualizzatore di carte",
   "TOOLTIP_DISCORD" : "Discord della community",
-  "BOTON_REPORTAR_BUG_WEB" : "Segnala un bug (web)"
+  "BOTON_REPORTAR_BUG_WEB" : "Segnala un bug (web)",
+  "CRAFTEO_ITEM_CON_ELEMENTO" : "Non puoi usare oggetti con elemento sul tavolo da lavoro."
 }

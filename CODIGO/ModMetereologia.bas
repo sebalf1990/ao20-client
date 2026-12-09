@@ -31,6 +31,8 @@ Public DungeonColor   As RGBA
 Public TimeIndex      As Integer
 Public NightIndex     As Integer
 Public MorningIndex   As Integer
+
+Private Const TIME_INDEX_NOT_SET As Integer = -1
 Public MeteoParticle  As Integer
 
 Public Sub CargarLucesGlobales()
@@ -106,11 +108,19 @@ Public Sub IniciarMeteorologia()
     Call SetRGBA(BlindColor, 4, 4, 4)
     ' Dungeon
     Call SetRGBA(DungeonColor, 190, 190, 190)
-    TimeIndex = -1
+    TimeIndex = TIME_INDEX_NOT_SET
     Exit Sub
 IniciarMeteorologia_Err:
     Call RegistrarError(Err.Number, Err.Description, "ModMetereologia.IniciarMeteorologia", Erl)
     Resume Next
+End Sub
+
+Public Sub ResetWorldTimeIndex()
+    On Error GoTo ResetWorldTimeIndex_Err
+    TimeIndex = TIME_INDEX_NOT_SET
+    Exit Sub
+ResetWorldTimeIndex_Err:
+    Call RegistrarError(Err.Number, Err.Description, "ModMetereologia.ResetWorldTimeIndex", Erl)
 End Sub
 
 Public Sub RevisarHoraMundo(Optional ByVal Instantaneo As Boolean = False)
@@ -135,6 +145,8 @@ Public Sub RevisarHoraMundo(Optional ByVal Instantaneo As Boolean = False)
     CurrentIndex = HoraActual \ 2                 ' each index = 2 hours
 
     If CurrentIndex <> TimeIndex Then
+        Dim isRealTransition As Boolean
+        isRealTransition = (TimeIndex <> TIME_INDEX_NOT_SET)
         TimeIndex = CurrentIndex
         If MapDat.base_light = 0 Then
             If Instantaneo Then
@@ -142,10 +154,12 @@ Public Sub RevisarHoraMundo(Optional ByVal Instantaneo As Boolean = False)
             Else
                 Call ActualizarLuz(DayColors(HoraActual))
             End If
-            If TimeIndex = NightIndex Then
-                Call ao20audio.PlayWav(FXSound.Lobo_Sound, False, 0, 0)
-            ElseIf TimeIndex = MorningIndex Then
-                Call ao20audio.PlayWav(FXSound.Gallo_Sound, False, 0, 0)
+            If isRealTransition Then
+                If TimeIndex = NightIndex Then
+                    Call ao20audio.PlayWav(FXSound.Lobo_Sound, False, 0, 0)
+                ElseIf TimeIndex = MorningIndex Then
+                    Call ao20audio.PlayWav(FXSound.Gallo_Sound, False, 0, 0)
+                End If
             End If
         End If
     End If

@@ -1474,15 +1474,15 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Case "/RETAR", "/RETO", "/CHALLENGE"
                 frmRetos.Show , GetGameplayForm()
                 If notNullArguments Then
-                    Dim Names() As String
+                    Dim Names()            As String
+                    Dim challengeNameIndex As Integer
                     Names = Split(ArgumentosRaw, "@", frmRetos.Jugador.count - 1)
-                    For i = 0 To UBound(Names)
-                        frmRetos.Jugador(i + 1).text = Names(i)
-                        frmRetos.Jugador(i + 1).visible = True
+                    For challengeNameIndex = 0 To UBound(Names)
+                        frmRetos.Jugador(challengeNameIndex + 1).Text = Trim$(Names(challengeNameIndex))
                     Next
-                    If UBound(Names) Mod 2 = 1 Then
-                        frmRetos.Jugador(UBound(Names) + 2).visible = True
-                    End If
+                    ' Jugadores por equipo: los nombres más el que reta, redondeado hacia arriba.
+                    ' Su Change muestra los campos que corresponden.
+                    frmRetos.txtPPT.Text = (UBound(Names) + 3) \ 2
                 End If
             Case "/ACEPTAR", "/ACCEPT"
                 If notNullArguments Then

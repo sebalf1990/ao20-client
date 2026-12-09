@@ -485,22 +485,28 @@ Public Sub ListView2_Click()
 
     If ListView2.SelectedItem Is Nothing Then Exit Sub
 
-    Dim typeReward As String
-    Dim idx As Integer
-    Dim cant As Integer
+    Dim typeReward   As String
+    Dim idx          As Integer
+    Dim quantityText As String
 
-    typeReward = ListView2.SelectedItem.SubItems(4)
-    idx = CInt(ListView2.SelectedItem.SubItems(2))
-    cant = CInt(ListView2.SelectedItem.SubItems(1))
+    typeReward = ListView2.SelectedItem.SubItems(REWARD_LISTVIEW_COL_TYPE)
+    idx = ParseIntegerOrDefault(ListView2.SelectedItem.SubItems(REWARD_LISTVIEW_COL_INDEX), INVALID_REWARD_VALUE)
+    quantityText = ListView2.SelectedItem.SubItems(REWARD_LISTVIEW_COL_QUANTITY)
 
     picture1.visible = True
 
-    If typeReward = "typeObj" Then
-        Call Grh_Render_To_Hdc(picture1, ObjData(idx).GrhIndex, 0, 0, False, RGB(11, 11, 11))
-        objetolbl.Caption = ObjData(idx).Name & vbCrLf & "(" & cant & ")"
-    ElseIf typeReward = "typeSpell" Then
-        Call Grh_Render_To_Hdc(picture1, HechizoData(idx).IconoIndex, 0, 0, False, RGB(11, 11, 11))
-        objetolbl.Caption = HechizoData(idx).nombre & vbCrLf & "(" & cant & ")"
+    If idx = INVALID_REWARD_VALUE Then Exit Sub
+
+    If typeReward = "typeSpell" Then
+        If idx < LBound(HechizoData) Or idx > UBound(HechizoData) Then Exit Sub
+
+        Call Grh_Render_To_Hdc(picture1, HechizoData(idx).IconoIndex, 0, 0, False, RGB(19, 14, 11))
+        objetolbl.Caption = HechizoData(idx).nombre & vbCrLf & "(" & quantityText & ")"
+    Else
+        If idx < LBound(ObjData) Or idx > UBound(ObjData) Then Exit Sub
+
+        Call Grh_Render_To_Hdc(picture1, ObjData(idx).grhIndex, 0, 0, False, RGB(19, 14, 11))
+        objetolbl.Caption = ObjData(idx).name & vbCrLf & "(" & quantityText & ")"
     End If
 
     Exit Sub

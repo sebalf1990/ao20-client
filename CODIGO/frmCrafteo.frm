@@ -163,7 +163,7 @@ Private Sub InvCraftCatalyst_ItemDropped(ByVal Drag As Integer, ByVal Drop As In
             ' Si ya había un item en ese slot
             If InvCraftUser.ObjIndex(Drop) Then
                 ' Y es distinto al que estamos devolviendo
-                If InvCraftItems.ObjIndex(Drag) <> InvCraftUser.ObjIndex(Drop) Then
+                If InvCraftCatalyst.ObjIndex(Drag) <> InvCraftUser.ObjIndex(Drop) Then
                     ' Lo tiramos en cualquier otro slot del inventario
                     Drop = 0
                 End If
@@ -210,6 +210,11 @@ Private Sub InvCraftUser_ItemDropped(ByVal Drag As Integer, ByVal Drop As Intege
         Drop = InvCraftItems.GetSlot(x, y)
         ' Si lo soltó dentro de los slots de crafteo
         If Drop > 0 Then
+            ' Los items con elemento aplicado no pueden ir a la mesa
+            If (InvCraftUser.ElementalTags(Drag) And Not ObjData(InvCraftUser.ObjIndex(Drag)).ElementalTags) <> 0 Then
+                Call AddtoRichTextBox(frmMain.RecTxt, JsonLanguage.Item("CRAFTEO_ITEM_CON_ELEMENTO"), 255, 128, 0, 1, 0)
+                Exit Sub
+            End If
             ' Si ya había un item en ese slot
             If InvCraftItems.ObjIndex(Drop) Then
                 ' Lo devolvemos al inventario

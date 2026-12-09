@@ -1015,6 +1015,25 @@ Char_Particle_Group_Remove_Err:
     Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.Char_Particle_Group_Remove", Erl)
     Resume Next
 End Function
+Public Sub EnsureFloorParticle(ByVal particleIndex As Integer, ByVal tileX As Byte, ByVal tileY As Byte)
+    On Error GoTo EnsureFloorParticle_Err
+    Dim existingGroup As Long
+    existingGroup = MapData(tileX, tileY).particle_group
+    If existingGroup > 0 Then
+        If Particle_Group_Check(existingGroup) Then
+            ' El tile ya tiene su particula viva: se reutiliza
+            If Not particle_group_list(existingGroup).destruir Then Exit Sub
+            ' Se esta desvaneciendo: se desvincula del tile para que su Destroy no pise la referencia nueva
+            particle_group_list(existingGroup).map_x = 0
+            particle_group_list(existingGroup).map_y = 0
+        End If
+    End If
+    MapData(tileX, tileY).particle_group = 0
+    Call General_Particle_Create(particleIndex, tileX, tileY, -1)
+    Exit Sub
+EnsureFloorParticle_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.EnsureFloorParticle", Erl)
+End Sub
 
 Public Function Char_Particle_Group_Remove_All(ByVal char_index As Integer)
     On Error GoTo Char_Particle_Group_Remove_All_Err
