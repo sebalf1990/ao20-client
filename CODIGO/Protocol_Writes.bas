@@ -5921,7 +5921,7 @@ Public Sub WriteRequestDebug(ByVal debugType As Byte, ByRef arguments() As Strin
     Exit Sub
 WriteRequestDebug_Err:
     Call Writer.Clear
-    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.writePublicarPersonajeMAO", Erl)
+    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.WriteRequestDebug", Erl)
 End Sub
 
 Public Sub WriteLobbyCommand(ByVal command As Byte, Optional ByVal Params As String = "")
@@ -5941,17 +5941,6 @@ Public Sub WriteFeatureEnable(ByVal Name As String, ByVal value As Byte)
     Call Writer.WriteInt16(ClientPacketID.eFeatureToggle)
     Call Writer.WriteInt8(value)
     Call Writer.WriteString8(Name)
-    Call modNetwork.send(Writer)
-    Exit Sub
-WriteFeatureEnable_Err:
-    Call Writer.Clear
-    Call RegistrarError(Err.Number, Err.Description, "Argentum20.Protocol_Writes.WriteFeatureEnable", Erl)
-End Sub
-
-Public Sub WriteActionOnGroupFrame(ByVal GruopIndex As Byte)
-    On Error GoTo WriteFeatureEnable_Err
-    Call Writer.WriteInt16(ClientPacketID.eActionOnGroupFrame)
-    Call Writer.WriteInt8(GruopIndex)
     Call modNetwork.send(Writer)
     Exit Sub
 WriteFeatureEnable_Err:

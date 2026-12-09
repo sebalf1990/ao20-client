@@ -791,5 +791,7 @@
   "CAPTION_CARD_VIEWER" : "Visualizzatore di carte",
   "TOOLTIP_DISCORD" : "Discord della community",
   "BOTON_REPORTAR_BUG_WEB" : "Segnala un bug (web)",
-  "CRAFTEO_ITEM_CON_ELEMENTO" : "Non puoi usare oggetti con elemento sul tavolo da lavoro."
+  "CRAFTEO_ITEM_CON_ELEMENTO" : "Non puoi usare oggetti con elemento sul tavolo da lavoro.",
+  "MENSAJE_MAPA_ENTREGA": "Mappa di consegna: ",
+  "MENSAJE_ENTREGAR_A": "Consegnare a: "
 }

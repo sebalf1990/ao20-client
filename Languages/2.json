@@ -791,5 +791,7 @@
     "CAPTION_CARD_VIEWER" : "Card Viewer",
     "TOOLTIP_DISCORD" : "Community Discord",
     "BOTON_REPORTAR_BUG_WEB" : "Report a bug (web)",
-    "CRAFTEO_ITEM_CON_ELEMENTO" : "You can't use elemental items on the crafting table."
+    "CRAFTEO_ITEM_CON_ELEMENTO" : "You can't use elemental items on the crafting table.",
+    "MENSAJE_MAPA_ENTREGA": "Delivery map: ",
+    "MENSAJE_ENTREGAR_A": "Deliver to: "
 }

@@ -2614,6 +2614,22 @@ SkillsNamesToTxtParser_Err:
     Resume Next
 End Function
 
+Public Function BuildSkillUpText(ByVal chat As String) As String
+    On Error GoTo BuildSkillUpText_Err
+    Dim skillText  As String
+    Dim skillIndex As Integer
+    BuildSkillUpText = chat
+    If Left$(chat, Len(SKILL_UP_TEXT_PREFIX)) <> SKILL_UP_TEXT_PREFIX Then Exit Function
+    skillText = mid$(chat, Len(SKILL_UP_TEXT_PREFIX) + 1)
+    If Not IsNumeric(skillText) Then Exit Function
+    skillIndex = CInt(skillText)
+    If skillIndex < 1 Or skillIndex > NUMSKILLS Then Exit Function
+    BuildSkillUpText = "+1 " & SkillsNames(skillIndex)
+    Exit Function
+BuildSkillUpText_Err:
+    Call RegistrarError(Err.Number, Err.Description, "ModUtils.BuildSkillUpText", Erl)
+End Function
+
 Public Function ClassesToTxtParser(ByRef Fields() As String)
     On Error GoTo ClassesToTxtParser_Err
     Dim ClassNumber As Integer

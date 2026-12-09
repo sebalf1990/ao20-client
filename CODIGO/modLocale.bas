@@ -59,7 +59,7 @@ Public Function Locale_Parse_ServerMessage(ByVal bytHeader As Integer, Optional 
     If bytHeader = 9000 Or bytHeader = 9001 Or bytHeader = 9002 Or bytHeader = 9007 Or bytHeader = 9026 Then
         Call ProfessionIdToLocalizedName(Fields)
     End If
-    If bytHeader = 473 Then
+    If bytHeader = 473 Or bytHeader = 1626 Or bytHeader = 2371 Then
         Call SkillsNamesToTxtParser(Fields)
     End If
     If bytHeader = 1426 Then

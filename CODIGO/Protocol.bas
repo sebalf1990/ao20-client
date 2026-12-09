@@ -29,6 +29,20 @@ Option Explicit
 ''
 'When we have a list of strings, we use this to separate them and prevent
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
+
+Private Const STATUS_CRIMINAL       As Byte = 0
+Private Const STATUS_CIUDADANO      As Byte = 1
+Private Const STATUS_CAOS           As Byte = 2
+Private Const STATUS_ARMADA         As Byte = 3
+Private Const STATUS_CONCILIO       As Byte = 4
+Private Const STATUS_CONSEJO        As Byte = 5
+Private Const INDICE_COLOR_CIUDADANO As Byte = 20
+Private Const INDICE_COLOR_ARMADA    As Byte = 21
+Private Const INDICE_COLOR_CONSEJO   As Byte = 22
+Private Const INDICE_COLOR_CRIMINAL  As Byte = 23
+Private Const INDICE_COLOR_CAOS      As Byte = 24
+Private Const INDICE_COLOR_CONCILIO  As Byte = 25
+
 Private Const SEPARATOR As String * 1 = vbNullChar
 Private LastPacket                  As Byte
 Private IterationsHID               As Integer
@@ -1800,7 +1814,7 @@ Private Sub HandleTextOverChar()
     Dim chat      As String
     Dim charindex As Integer
     Dim color     As Long
-    chat = Reader.ReadString8()
+    chat = BuildSkillUpText(reader.ReadString8())
     charindex = Reader.ReadInt16()
     color = Reader.ReadInt32()
     Call SetCharacterDialogFx(charindex, chat, RGBA_From_vbColor(color))
@@ -2101,6 +2115,7 @@ Private Sub HandleGuildChat()
     Dim boldFlag    As Boolean, italicFlag As Boolean
     Dim prefix      As String
     Dim messageText As String
+    Dim indiceColor As Byte
     status = Reader.ReadInt8()
     finalChat = Reader.ReadString8()
     ' Check for localized message format: Msg####¬Nombre
@@ -2111,16 +2126,22 @@ Private Sub HandleGuildChat()
     ' If guild chat dialog is inactive, display in main chat window
     If Not DialogosClanes.Activo Then
         If InStr(1, finalChat, "~") > 0 Then
-            ' Color-formatted chat: split fields and apply custom RGB
-            colorRed = ReadField(2, finalChat, 126)
-            colorGreen = ReadField(3, finalChat, 126)
-            colorBlue = ReadField(4, finalChat, 126)
-            R = IIf(val(colorRed) > 255, 255, val(colorRed))
-            G = IIf(val(colorGreen) > 255, 255, val(colorGreen))
-            B = IIf(val(colorBlue) > 255, 255, val(colorBlue))
+            ' Color-formatted chat: color tomado del status del emisor, no del RGB del servidor
             boldFlag = (val(ReadField(5, finalChat, 126)) <> 0)
             italicFlag = (val(ReadField(6, finalChat, 126)) <> 0)
             messageText = Left$(finalChat, InStr(1, finalChat, "~") - 1)
+            If GetStatusColorIndex(status, indiceColor) Then
+                R = ColoresPJ(indiceColor).R
+                G = ColoresPJ(indiceColor).G
+                b = ColoresPJ(indiceColor).b
+            Else
+                colorRed = ReadField(2, finalChat, 126)
+                colorGreen = ReadField(3, finalChat, 126)
+                colorBlue = ReadField(4, finalChat, 126)
+                R = IIf(val(colorRed) > 255, 255, val(colorRed))
+                G = IIf(val(colorGreen) > 255, 255, val(colorGreen))
+                b = IIf(val(colorBlue) > 255, 255, val(colorBlue))
+            End If
             Call AddtoRichTextBox(frmMain.RecTxt, messageText, R, G, B, boldFlag, italicFlag)
         Else
             ' Use default font style for guild messages
@@ -2136,6 +2157,7 @@ Private Sub HandleGuildChat()
 errhandler:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleGuildChat", Erl)
 End Sub
+
 
 Private Sub HandleShowMessageBox()
     On Error GoTo errhandler
@@ -2351,11 +2373,7 @@ Private Sub HandleCharacterCreate()
         .Team = Reader.ReadInt8()
         .banderaIndex = Reader.ReadInt8()
         .NpcNumber = Reader.ReadInt16()
-        If reader.GetAvailable() > 0 Then
-            .clan_alineacion = reader.ReadInt8()
-        Else
-            .clan_alineacion = eClanType.ct_Neutral
-        End If
+        .clan_alineacion = reader.ReadInt8()
         .AnimAtaque1 = NpcData(.NpcNumber).LandAttackAnimation
         .BodyOnLand = NpcData(.NpcNumber).Body
         .BodyIdle = NpcData(.NpcNumber).BodyIdle
@@ -2981,17 +2999,27 @@ HandleCharUpdateHP_Err:
 End Sub
 
 Private Sub HandleCharUpdateMAN()
-    On Error GoTo HandleCharUpdateHP_Err
+    On Error GoTo HandleCharUpdateMAN_Err
     Dim charindex As Integer
     Dim minman    As Long
     Dim maxman    As Long
+    Dim i         As Integer
     charindex = Reader.ReadInt16()
     minman = Reader.ReadInt32()
     maxman = Reader.ReadInt32()
+    If Group.GroupSize > 0 Then
+        For i = 0 To Group.GroupSize - 1
+            If Group.GroupMembers(i).charindex = charindex Then
+                Group.GroupMembers(i).minman = minman
+                Group.GroupMembers(i).maxman = maxman
+                Exit For
+            End If
+        Next i
+    End If
     charlist(charindex).UserMinMAN = minman
     charlist(charindex).UserMaxMAN = maxman
     Exit Sub
-HandleCharUpdateHP_Err:
+HandleCharUpdateMAN_Err:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleCharUpdateMAN", Erl)
 End Sub
 
@@ -3042,28 +3070,32 @@ End Sub
 
 Private Sub HandleUpdateGroupInfo()
     On Error GoTo HandleUpdateGroupInfo_Err
-    Group.GroupSize = Reader.ReadInt8
-
-    ' Limpiar el array cuando el grupo se disuelve o tiene solo el líder
-    If Group.GroupSize <= 1 Then
+    Dim memberCount As Byte
+    Dim i           As Integer
+    memberCount = reader.ReadInt8
+    ' Leer siempre todos los integrantes que manda el server para no desincronizar el paquete
+    If memberCount > 0 Then
+        ReDim Group.GroupMembers(memberCount - 1) As t_GroupEntry
+        For i = 0 To memberCount - 1
+            Group.GroupMembers(i).name = reader.ReadString8
+            Group.GroupMembers(i).name = mid$(Group.GroupMembers(i).name, 1, min(Len(Group.GroupMembers(i).name), 10))
+            Group.GroupMembers(i).charindex = reader.ReadInt16
+            Group.GroupMembers(i).Head = HeadData(reader.ReadInt16)
+            Group.GroupMembers(i).GroupId = i + 1
+            Group.GroupMembers(i).MinHp = reader.ReadInt16
+            Group.GroupMembers(i).MaxHp = reader.ReadInt16
+            Group.GroupMembers(i).minman = reader.ReadInt16
+            Group.GroupMembers(i).maxman = reader.ReadInt16
+            Group.GroupMembers(i).NameWidth = Engine_Text_Width(Group.GroupMembers(i).name, False, 1)
+        Next i
+    End If
+    ' Con 0 o 1 integrante no hay compañeros para mostrar
+    If memberCount <= 1 Then
+        Group.GroupSize = 0
         Erase Group.GroupMembers
-        Call UpdateRenderArea
-        Exit Sub
+    Else
+        Group.GroupSize = memberCount
     End If
-
-    Dim i As Integer
-    If Group.GroupSize > 1 Then
-        ReDim Group.GroupMembers(Group.GroupSize) As t_GroupEntry
-    End If
-    For i = 0 To Group.GroupSize - 1
-        Group.GroupMembers(i).Name = Reader.ReadString8
-        Group.GroupMembers(i).Name = mid$(Group.GroupMembers(i).Name, 1, min(Len(Group.GroupMembers(i).Name), 10))
-        Group.GroupMembers(i).charindex = Reader.ReadInt16
-        Group.GroupMembers(i).Head = HeadData(Reader.ReadInt16)
-        Group.GroupMembers(i).GroupId = i + 1
-        Group.GroupMembers(i).MinHp = Reader.ReadInt16
-        Group.GroupMembers(i).MaxHp = Reader.ReadInt16
-    Next i
     Call UpdateRenderArea
     Exit Sub
 HandleUpdateGroupInfo_Err:
@@ -3983,16 +4015,14 @@ Private Sub HandleFYA()
     UserStats.str = UserAtributos(eAtributos.Fuerza)
     UserStats.Agi = UserAtributos(eAtributos.Agilidad)
     Call Reader.ReadInt16() ' Plan 25.003: DuracionEfecto se sirve via eSendSkillCdUpdate (Effect49)
-    If UserStats.str >= 35 Then
-        UserStats.StrState = eHighBuff
-    ElseIf UserStats.str >= 25 Then
+    UserStats.StrBase = Reader.ReadInt8()
+    UserStats.AgiBase = Reader.ReadInt8()
+    If UserStats.str > UserStats.StrBase Then
         UserStats.StrState = eMinBuff
     Else
         UserStats.StrState = eNormal
     End If
-    If UserStats.Agi >= 35 Then
-        UserStats.AgiState = eHighBuff
-    ElseIf UserStats.Agi >= 25 Then
+    If UserStats.Agi > UserStats.AgiBase Then
         UserStats.AgiState = eMinBuff
     Else
         UserStats.AgiState = eNormal
@@ -4847,6 +4877,8 @@ Private Sub HandleUpdateTagAndStatus()
     status = Reader.ReadInt8()
     NombreYClan = Reader.ReadString8()
     group_index = Reader.ReadInt16()
+    charlist(charindex).clan_index = reader.ReadInt16()
+    charlist(charindex).clan_alineacion = reader.ReadInt8()
     Dim Pos As Integer
     Pos = InStr(NombreYClan, "<")
     If Pos = 0 Then Pos = InStr(NombreYClan, "[")
@@ -5185,6 +5217,10 @@ Private Sub HandleQuestDetails()
     Dim cantidadobjs As Integer
     Dim obindex As Integer
     Dim requirements As String
+    Dim TalkToNpc As Integer
+    Dim DeliverMap As Integer
+    Dim DeliverText As String
+    Dim QuestDetail As String
     FrmQuests.ListView2.ListItems.Clear
     FrmQuests.ListView1.ListItems.Clear
     FrmQuests.ListView1.ColumnHeaders(2).Width = 780 'Agrando el ancho de la columna para que entre la cantidad de npcs correctamente
@@ -5194,6 +5230,8 @@ Private Sub HandleQuestDetails()
     FrmQuests.picture1.Refresh
     FrmQuests.npclbl.Caption = ""
     FrmQuests.objetolbl.Caption = ""
+    FrmQuests.txtInfoQuest.Text = ""
+    FrmQuests.txtQuestDescription.Text = ""
     requirements = ""
     
     QuestIndex = Reader.ReadInt16
@@ -5209,7 +5247,12 @@ Private Sub HandleQuestDetails()
         Next i
     End If
     RequiredQuest = Reader.ReadInt16
-    FrmQuests.detalle.Text = GetQuestDescForUI(questIndex)
+
+    QuestDetail = GetQuestDescForUI(questIndex)
+    If LenB(QuestDetail) > 0 Then
+        Call AddtoRichTextBox2(FrmQuests.txtQuestDescription, QuestDetail, 128, 128, 128, False, False, True, rtfCenter)
+    End If
+
     Call PlayQuestDescAudio(questIndex)
     If RequiredLevel > 1 Then
         requirements = requirements & JsonLanguage.Item("MENSAJE_QUEST_NIVEL_REQUERIDO") & RequiredLevel & vbCrLf
@@ -5324,10 +5367,24 @@ Private Sub HandleQuestDetails()
         requirements = requirements & JsonLanguage.Item("MENSAJE_QUEST_PROFESION") & ": " & SkillsNames(tmpByte) & vbCrLf
     End If
 
-    If Len(requirements) > 0 Then
-        FrmQuests.detalle.Text = FrmQuests.detalle.Text & vbCrLf & vbCrLf & JsonLanguage.Item("MENSAJE_QUEST_REQUISITOS") & vbCrLf & requirements
+    ' Oficial 2d80f3fd: NPC y mapa de entrega, despues del requisito de profesion propio.
+    TalkToNpc = Reader.ReadInt16
+    DeliverMap = Reader.ReadInt16
+    'Armamos el texto de entrega: mapa (si hay) y NPC (si tiene TalkTo)
+    If DeliverMap > 0 Then DeliverText = JsonLanguage.Item("MENSAJE_MAPA_ENTREGA") & DeliverMap
+    If TalkToNpc > 0 And TalkToNpc <= UBound(NpcData) Then
+        If LenB(DeliverText) > 0 Then DeliverText = DeliverText & vbCrLf
+        DeliverText = DeliverText & JsonLanguage.Item("MENSAJE_ENTREGAR_A") & NpcData(TalkToNpc).name
     End If
-    
+
+    'Entrega primero, requisitos después, con un solo AddtoRichTextBox
+    If LenB(DeliverText) > 0 And LenB(requirements) > 0 Then DeliverText = DeliverText & vbCrLf
+    requirements = DeliverText & requirements
+
+    If LenB(requirements) > 0 Then
+        Call AddtoRichTextBox2(FrmQuests.txtInfoQuest, requirements, 240, 240, 240)
+    End If
+        
     FrmQuests.txtInfo.Text = tmpStr
     Call FrmQuests.ListView1_Click
     Call FrmQuests.ListView2_Click
@@ -5826,8 +5883,13 @@ errhandler:
 End Sub
 
 Public Sub HandleShopPjsInit()
+    On Error GoTo HandleShopPjsInit_Err
     frmShopPjsAO20.Show , GetGameplayForm()
+    Exit Sub
+HandleShopPjsInit_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleShopPjsInit", Erl)
 End Sub
+
 Public Sub HandleShopInit()
     On Error GoTo HandleShopInit_Err
     Dim cant_obj_shop As Long, i As Long, J As Long
