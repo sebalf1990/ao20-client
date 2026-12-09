@@ -2158,30 +2158,6 @@ errhandler:
     Call RegistrarError(Err.Number, Err.Description, "Protocol.HandleGuildChat", Erl)
 End Sub
 
-Private Function GetStatusColorIndex(ByVal UserStatus As Byte, ByRef indiceColor As Byte) As Boolean
-    On Error GoTo GetStatusColorIndex_Err
-    Select Case UserStatus
-        Case STATUS_CRIMINAL
-            indiceColor = INDICE_COLOR_CRIMINAL
-        Case STATUS_CIUDADANO
-            indiceColor = INDICE_COLOR_CIUDADANO
-        Case STATUS_CAOS
-            indiceColor = INDICE_COLOR_CAOS
-        Case STATUS_ARMADA
-            indiceColor = INDICE_COLOR_ARMADA
-        Case STATUS_CONCILIO
-            indiceColor = INDICE_COLOR_CONCILIO
-        Case STATUS_CONSEJO
-            indiceColor = INDICE_COLOR_CONSEJO
-        Case Else
-            GetStatusColorIndex = False
-            Exit Function
-    End Select
-    GetStatusColorIndex = True
-    Exit Function
-GetStatusColorIndex_Err:
-    Call RegistrarError(Err.Number, Err.Description, "Protocol.GetStatusColorIndex", Erl)
-End Function
 
 Private Sub HandleShowMessageBox()
     On Error GoTo errhandler
