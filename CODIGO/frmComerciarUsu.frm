@@ -622,7 +622,7 @@ End Sub
 Private Sub txtCant_Change()
     On Error GoTo txtCant_Change_Err
     If val(txtCant.text) < 1 Then txtCant.text = "1"
-    If val(txtCant.text) > 2147483647 Then txtCant.text = "2147483647"
+    If val(txtCant.Text) > MAX_INVENTORY_OBJS Then txtCant.Text = CStr(MAX_INVENTORY_OBJS)
     Exit Sub
 txtCant_Change_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmComerciarUsu.txtCant_Change", Erl)

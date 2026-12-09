@@ -270,6 +270,8 @@ End Type
 
 Private MoldesBodies()        As tMoldeCuerpo
 Private BodiesHeading(1 To 4) As E_Heading
+Public Const MAP_NPC_DATA_INITIAL_SIZE As Long = 1
+Public Const MAPS_WORLD_DATA_FILE As String = "mapsworlddata.dat"
 
 Public Sub CargarRecursos()
     On Error GoTo CargarRecursos_Err
@@ -1513,32 +1515,54 @@ End Sub
 
 Public Sub Cargarmapsworlddata()
     On Error GoTo Cargarmapsworlddata_Err
-    Dim MapFile As String
-    Dim i       As Integer
-    Dim J       As Byte
+    Dim MapFile     As String
+    Dim i           As Integer
+    Dim j           As Byte
+    Dim worldSize   As Long
+    Dim Leer        As clsIniManager
+
     #If Compresion = 1 Then
-        If Not Extract_File(Scripts, App.path & "\..\Recursos\OUTPUT\", "mapsworlddata.dat", Windows_Temp_Dir, ResourcesPassword, False) Then
+        If Not Extract_File(Scripts, App.path & "\..\Recursos\OUTPUT\", MAPS_WORLD_DATA_FILE, Windows_Temp_Dir, ResourcesPassword, False) Then
             Err.Description = "¡No se puede cargar el archivo de mapsworlddata.dat!"
             MsgBox Err.Description
         End If
-        MapFile = Windows_Temp_Dir & "mapsworlddata.dat"
+        MapFile = Windows_Temp_Dir & MAPS_WORLD_DATA_FILE
     #Else
-        MapFile = App.path & "\..\Recursos\init\mapsworlddata.dat"
+        MapFile = App.path & "\..\Recursos\init\" & MAPS_WORLD_DATA_FILE
+        If LenB(dir$(MapFile)) = 0 Then
+            Call RegistrarError(53, "No existe el archivo: " & MapFile, "Recursos.Cargarmapsworlddata", 0)
+            Exit Sub
+        End If
     #End If
-    Dim Leer As New clsIniManager
+
+    Set Leer = New clsIniManager
     Call Leer.Initialize(MapFile)
     TotalWorlds = val(Leer.GetValue("INIT", "TotalWorlds"))
+
+    If TotalWorlds < 1 Then
+        Call RegistrarError(9, "mapsworlddata.dat: [INIT] TotalWorlds invalido (" & TotalWorlds & ")", "Recursos.Cargarmapsworlddata", 0)
+        Exit Sub
+    End If
+
     ReDim Mundo(1 To TotalWorlds) As WorldMap
+
     For J = 1 To TotalWorlds
         Mundo(J).Alto = val(Leer.GetValue("WORLDMAP" & J, "Alto"))
         Mundo(J).Ancho = val(Leer.GetValue("WORLDMAP" & J, "Ancho"))
-        ReDim Mundo(J).MapIndice(1 To Mundo(J).Alto * Mundo(J).Ancho) As Integer
-        For i = 1 To Mundo(J).Alto * Mundo(J).Ancho
-            Mundo(J).MapIndice(i) = val(Leer.GetValue("WORLDMAP" & J, i))
-        Next i
+        worldSize = CLng(Mundo(j).Alto) * CLng(Mundo(j).Ancho)
+
+        If worldSize > 0 Then
+            ReDim Mundo(j).MapIndice(1 To worldSize) As Integer
+            For i = 1 To worldSize
+                Mundo(j).MapIndice(i) = val(Leer.GetValue("WORLDMAP" & j, i))
+            Next i
+        Else
+            Call RegistrarError(9, "mapsworlddata.dat: WORLDMAP" & j & " con Alto/Ancho invalido", "Recursos.Cargarmapsworlddata", 0)
+        End If
     Next J
+
     #If Compresion = 1 Then
-        Delete_File Windows_Temp_Dir & "mapsworlddata.dat"
+        Call Delete_File(Windows_Temp_Dir & MAPS_WORLD_DATA_FILE)
     #End If
     Exit Sub
 Cargarmapsworlddata_Err:
@@ -2456,24 +2480,38 @@ Function LoadFont(Name As String) As Boolean
 End Function
 
 Public Sub CargarNPCsMapData()
+    On Error GoTo CargarNPCsMapData_Err
     Dim fh      As Integer
-    Dim NumMaps As Integer
+    Dim binPath As String
+    Dim x       As Single
+    Dim y       As Single
+    Dim map     As Integer
+    Dim i       As Long
+    Dim TempInt As Integer
+
+    fh = 0
+    binPath = App.path & "\..\Recursos\OUTPUT\QuestNPCsMapData.bin"
+
+    ' Dimension first so LBound/UBound in DibujarMiniMapa never hit an undimensioned array
+    ReDim ListNPCMapData(1 To MAP_NPC_DATA_INITIAL_SIZE) As t_MapNpc
+
+    If LenB(dir$(binPath)) = 0 Then
+        Call RegistrarError(53, "No existe el archivo: " & binPath, "Recursos.CargarNPCsMapData", 0)
+        Exit Sub
+    End If
+
     fh = FreeFile
-    NumMaps = val(GetVar(App.path & "\..\Recursos\Dat\zonas.dat", "Mapas", "Cantidad"))
-    Open App.path & "\..\Recursos\OUTPUT\QuestNPCsMapData.bin" For Binary As fh
-    ReDim ListNPCMapData(1 To NumMaps) As t_MapNpc
-    Dim x As Single
-    Dim y As Single
+    Open binPath For Binary As fh
+
     Do While Not EOF(fh)
-        Dim map As Integer
         Get fh, , map
         If map > 0 Then
+            If map > UBound(ListNPCMapData) Then
+                ReDim Preserve ListNPCMapData(1 To map) As t_MapNpc
+            End If
             ReDim ListNPCMapData(map).NpcList(1 To MAX_QUESTNPCS_VISIBLE) As t_QuestNPCMapData
-            Dim i As Long
             For i = 1 To MAX_QUESTNPCS_VISIBLE
-                Dim TempInt As Integer
                 Get #fh, , TempInt
-                'Debug.Assert map > 0
                 ListNPCMapData(map).NpcList(i).NPCNumber = TempInt
                 If TempInt > 0 Then
                     ListNPCMapData(map).NpcCount = ListNPCMapData(map).NpcCount + 1
@@ -2491,7 +2529,12 @@ Public Sub CargarNPCsMapData()
         End If
         DoEvents
     Loop
+
     Close fh
+    Exit Sub
+CargarNPCsMapData_Err:
+    If fh > 0 Then Close fh
+    Call RegistrarError(Err.Number, Err.Description, "Recursos.CargarNPCsMapData", Erl)
 End Sub
 
 ' Módulo: modMultilenguaje.bas
@@ -2602,17 +2645,83 @@ Fail:
     If Len(Dir$(fixture)) > 0 Then Kill fixture
 End Function
 
+Private Function ValidCsmEnd(ByVal fh As Integer, ByVal sectionEnd As Long, ByVal legacy As Boolean) As Boolean
+    Dim signature As Long, count As Long, i As Long, graphic As tDatosGrh
+    If sectionEnd = LOF(fh) Then
+        ValidCsmEnd = True
+        Exit Function
+    End If
+    ' Older four-layer resources can append W2B1 bridge graphics. The runtime
+    ' ignores this extension; validate its structure instead of accepting any tail.
+    If Not legacy Or sectionEnd < 0 Or sectionEnd > LOF(fh) - 8 Then Exit Function
+    Seek #fh, sectionEnd + 1
+    Get #fh, , signature
+    Get #fh, , count
+    If signature <> &H31423257 Then Exit Function ' W2B1, little-endian.
+    If count < 0 Or count > 10000 Then Exit Function
+    If sectionEnd + 8 + count * 8 <> LOF(fh) Then Exit Function
+    For i = 1 To count
+        Get #fh, , graphic
+        If graphic.x < 1 Or graphic.x > 100 Or graphic.y < 1 Or graphic.y > 100 Then Exit Function
+        If graphic.grhIndex <= 0 Then Exit Function
+    Next i
+    ValidCsmEnd = True
+End Function
+
+Public Function TestCsmTrailer(ByVal scenario As Long) As Boolean
+    On Error GoTo Fail
+    Dim fh As Integer, fixture As String, signature As Long, count As Long
+    Dim graphic As tDatosGrh, marker As Long, legacy As Boolean, expected As Boolean
+    signature = &H31423257
+    count = 1
+    legacy = True
+    expected = scenario <= 1
+    graphic.x = 50: graphic.y = 50: graphic.grhIndex = 12682
+    Select Case scenario
+        Case 2: signature = &H12345678
+        Case 3: count = 2
+        Case 4: count = -1
+        Case 5: graphic.x = 101
+        Case 6: graphic.grhIndex = 0
+        Case 7: legacy = False
+        Case 8: count = 10001
+    End Select
+    fixture = App.path & "\test_csm_trailer.bin"
+    If Len(dir$(fixture)) > 0 Then Kill fixture
+    fh = FreeFile
+    Open fixture For Binary As #fh
+    Put #fh, , marker
+    If scenario <> 0 Then
+        Put #fh, , signature
+        Put #fh, , count
+        Put #fh, , graphic
+        If scenario = 9 Then Put #fh, , marker
+    End If
+    TestCsmTrailer = ValidCsmEnd(fh, 4, legacy) = expected
+    Close #fh
+    fh = 0
+    Kill fixture
+    Exit Function
+Fail:
+    If fh <> 0 Then Close #fh
+    If Len(fixture) > 0 Then
+        If Len(dir$(fixture)) > 0 Then Kill fixture
+    End If
+End Function
+
 Public Function TestInstalledCsmMaps(ByVal folder As String) As Boolean
     On Error GoTo Fail
     Dim fh As Integer, filename As String, count As Long, savedMaxGrh As Long
     Dim header As tMapHeader, size As tMapSize, metadata As tMapDat
-    Dim blocked() As tDatosBloqueados, tailBytes As Long
+    Dim blocked() As tDatosBloqueados, tailBytes As Long, signature As Long
     savedMaxGrh = MaxGrh
     MaxGrh = 0
     filename = Dir$(folder & "\*.csm")
     Do While Len(filename) > 0
         fh = FreeFile
         Open folder & "\" & filename For Binary As #fh
+        Get #fh, , signature
+        Seek #fh, 1
         Call ReadCsmHeader(fh, header)
         Get #fh, , size
         Get #fh, , metadata
@@ -2624,7 +2733,9 @@ Public Function TestInstalledCsmMaps(ByVal folder As String) As Boolean
         Call ReadMapGraphics(fh, header)
         tailBytes = header.NumeroTriggers * 6 + header.NumeroParticulas * 8 + header.NumeroLuces * 9 + _
                     header.NumeroOBJs * 8 + header.NumeroNPCs * 6 + header.NumeroTE * 10
-        If Seek(fh) - 1 + tailBytes <> LOF(fh) Then Err.Raise 5, , "CSM sections are misaligned: " & filename
+        If Not ValidCsmEnd(fh, seek(fh) - 1 + tailBytes, signature <> CSM_FIVE_LAYER_SIGNATURE) Then
+            Err.Raise 5, , "CSM sections are misaligned: " & filename
+        End If
         Close #fh
         fh = 0
         count = count + 1

@@ -1303,36 +1303,38 @@ Public Sub DibujarMiniMapa()
         ' Asignar Picture desde el cache: GDI clona el handle, no lee disco.
         Set frmMain.MiniMap.Picture = CachedMinimapPicture
     End If
-    ' Paint NPCs on minimap
-    If ListNPCMapData(ResourceMap).NpcCount > 0 And CenteredMinimap = 0 Then
-        Dim i As Long
-        For i = 1 To MAX_QUESTNPCS_VISIBLE
+    ' Paint NPCs on minimap (guards ported from upstream 47bbd879: ResourceMap out of range raised error 9)
+    If CenteredMinimap = 0 And ResourceMap >= LBound(ListNPCMapData) And ResourceMap <= UBound(ListNPCMapData) Then
+        If ListNPCMapData(ResourceMap).NpcCount > 0 Then
+            Dim i As Long
             Dim PosX As Long
             Dim PosY As Long
-            PosX = ListNPCMapData(ResourceMap).NpcList(i).Position.x
-            PosY = ListNPCMapData(ResourceMap).NpcList(i).Position.y
             Dim color As Long
-            Select Case ListNPCMapData(ResourceMap).NpcList(i).State
-                Case 1
-                    color = RGB(0, 198, 254)
-                Case 2
-                    color = RGB(255, 201, 14)
-                Case Else
-                    color = RGB(255, 201, 14)
-            End Select
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY, color)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY + 1, color)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY + 1, color)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY, color)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY - 1, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY - 1, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 2, PosY, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 2, PosY + 1, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY + 2, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY + 2, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY + 1, &H808080)
-            Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY, &H808080)
-        Next i
+            For i = 1 To MAX_QUESTNPCS_VISIBLE
+                If ListNPCMapData(ResourceMap).NpcList(i).NPCNumber > 0 Then
+                    PosX = ListNPCMapData(ResourceMap).NpcList(i).Position.x
+                    PosY = ListNPCMapData(ResourceMap).NpcList(i).Position.y
+                    Select Case ListNPCMapData(ResourceMap).NpcList(i).State
+                        Case 1
+                            color = RGB(0, 198, 254)
+                        Case Else
+                            color = RGB(255, 201, 14)
+                    End Select
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY, color)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY + 1, color)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY + 1, color)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY, color)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY - 1, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY - 1, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 2, PosY, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 2, PosY + 1, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX + 1, PosY + 2, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX, PosY + 2, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY + 1, &H808080)
+                    Call SetPixel(frmMain.MiniMap.hdc, PosX - 1, PosY, &H808080)
+                End If
+            Next i
+        End If
     End If
     ' --- Radar (puntos por categoria, fill + border configurables) ---
     If CenteredMinimap = 0 Then
