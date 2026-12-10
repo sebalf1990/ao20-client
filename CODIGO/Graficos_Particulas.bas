@@ -245,6 +245,11 @@ Public Function Particle_Group_Remove_All() As Boolean
             End If
         End If
     Next Index
+    ' The meteo index may be reused by the next group: forget it so SwitchMap does not remove someone else's.
+    If Not Particle_Group_Check(MeteoParticle) Then
+        MeteoParticle = 0
+        m_MeteoStreamId = 0
+    End If
     Particle_Group_Remove_All = True
     Exit Function
 Particle_Group_Remove_All_Err:
@@ -841,15 +846,31 @@ Map_Particle_Group_Get_Err:
     Resume Next
 End Function
 
+' Particle_Group_Remove only flags the group; nobody renders the old meteo group once MeteoParticle
+' points elsewhere, so it would never be freed (one leak per rain end or F11). Destroy it directly.
+Private Sub MeteoParticle_Destroy()
+    On Error GoTo MeteoParticle_Destroy_Err
+    If Particle_Group_Check(MeteoParticle) Then Call Particle_Group_Destroy(MeteoParticle)
+    MeteoParticle = 0
+    m_MeteoStreamId = 0
+    Exit Sub
+MeteoParticle_Destroy_Err:
+    MeteoParticle = 0
+    m_MeteoStreamId = 0
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.MeteoParticle_Destroy", Erl)
+End Sub
+
 Public Sub Engine_MeteoParticle_Set(ByVal meteo_part As Long, Optional ByVal already_started As Boolean = True)
     On Error GoTo Engine_MeteoParticle_Set_Err
     If (meteo_part = -1) And (MeteoParticle <> 0) Then
-        Call Particle_Group_Remove(MeteoParticle)
-        MeteoParticle = 0
-        m_MeteoStreamId = 0
+        Call MeteoParticle_Destroy
     ElseIf (meteo_part <> -1) Then
-        If MeteoParticle <> 0 Then Call Particle_Group_Remove(MeteoParticle)
+        If MeteoParticle <> 0 Then Call MeteoParticle_Destroy
         MeteoParticle = General_Particle_Create(meteo_part, -1, -1)
+        If MeteoParticle <= 0 Then
+            MeteoParticle = 0
+            Exit Sub
+        End If
         MeteoIndex = particle_group_last
         m_MeteoStreamId = 0
         If meteo_part = Particula_Lluvia Or meteo_part = Particula_Nieve Then
