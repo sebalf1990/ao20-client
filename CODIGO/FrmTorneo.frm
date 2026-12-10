@@ -1218,12 +1218,6 @@ Private Sub Form_Load()
     OptMatarCon.Caption = JsonLanguage.Item("MENSAJE_DIA_DEL_GARROTE") ' Día del Garrote
     OptElDe.Caption = JsonLanguage.Item("MENSAJE_DEATHMATCH") ' DeathMach
     OptTorneo.Caption = JsonLanguage.Item("MENSAJE_TORNEO") ' Torneo
-    ' Plan 27.001 ola 9 (C.01): el torneo legacy es lo UNICO que se entierra de este form (el
-    ' server ya rechaza sus tres paquetes). Sin el radio no hay forma de llegar al
-    ' 'Case OptTorneo.value' de cmdConfigurarE_Click, asi que Frame1 y Command1_Click
-    ' (unico call site de WriteCreaerTorneo) quedan inalcanzables sin borrar nada.
-    OptTorneo.Visible = False
-    OptTorneo.value = False
     OptBufones.Caption = JsonLanguage.Item("MENSAJE_BUFONES") ' Bufones
     OptBusquedaDe.Caption = JsonLanguage.Item("MENSAJE_BUSQUEDA_TESORO") ' Búsqueda de tesoro
     OptAbordaje.Caption = JsonLanguage.Item("MENSAJE_ABORDAJE") ' Abordaje
@@ -1431,7 +1425,7 @@ End Sub
 
 Private Sub Command1_Click()
     On Error GoTo Command1_Click_Err
-    Call WriteCreaerTorneo(nivelmin, nivelmax, cupos, costo.text, Check1.value, Check2.value, Check3.value, Check4.value, Check5.value, Check6.value, Check7.value, Check8.value, _
+    Call WriteCrearTorneo(nivelmin, nivelmax, cupos, costo.Text, Check1.value, Check2.value, Check3.value, Check4.value, Check5.value, Check6.value, Check7.value, Check8.value, _
             Check9.value, Check10.value, Check11.value, Check12.value, map, x, y, nombre, reglas)
     Exit Sub
 Command1_Click_Err:

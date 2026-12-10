@@ -1663,7 +1663,7 @@ Begin VB.Form frmPanelgm
    Begin VB.Menu cmdHerramientas 
       Caption         =   "Herramientas"
       Begin VB.Menu torneos 
-         Caption         =   "Torneos y Eventos"
+         Caption         =   "Eventos"
          Begin VB.Menu creartoneo 
             Caption         =   "Crear Nuevo"
          End
@@ -1675,7 +1675,7 @@ Begin VB.Form frmPanelgm
          End
       End
       Begin VB.Menu cmdcrearevento 
-         Caption         =   "Eventos"
+         Caption         =   "Bonus de Recoleccion"
          Begin VB.Menu evento1 
             Caption         =   "Recolección x2 - 30 min"
          End
@@ -2555,12 +2555,8 @@ Private Sub Command4_Click()
 End Sub
 
 Private Sub creartoneo_Click()
-    ' Plan 27.001 ola 9 (C.02): se REABRE FrmTorneo. Enterrarlo (2026-08-05) mato el UNICO
-    ' acceso al form ('FrmTorneo.Show' aparece una sola vez en todo dev/client, aca), y ese form
-    ' no es solo el torneo legacy: adentro viven la config de Caceria, DeathMatch, Abordaje (con
-    ' su validacion de participantes PAR), Captura, Busqueda del Tesoro y los botones de
-    ' /configlobby. El torneo legacy se neutraliza ADENTRO del form (OptTorneo invisible en
-    ' Form_Load) y en torneo_comenzar_Click (decision A3: 'retirado').
+    ' FrmTorneo es el unico acceso a la config de eventos (Caceria, DeathMatch, Abordaje, Captura,
+    ' Busqueda del Tesoro, /configlobby) y, desde el merge oficial E5-7, al torneo clasico.
     On Error GoTo creartoneo_Click_Err
     FrmTorneo.Show
     Exit Sub
@@ -3137,7 +3133,7 @@ End Sub
 
 Private Sub torneo_cancelar_Click()
     On Error GoTo torneo_cancelar_Click_Err
-    Call WriteCancelarEvento
+    Call WriteCancelarTorneo
     Exit Sub
 torneo_cancelar_Click_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmPanelGM.torneo_cancelar_Click", Erl)
@@ -3145,12 +3141,7 @@ torneo_cancelar_Click_Err:
 End Sub
 
 Private Sub torneo_comenzar_Click()
-    ' TORNEO LEGACY RETIRADO (2026-08-05; decision A3 del plan 27.001): el server rechaza el
-    ' paquete eComenzarTorneo (handler deprecado). El boton queda como 'retirado' a proposito:
-    ' la rama muerta de abajo (WriteComenzarTorneo) no se borra, queda documentada.
     On Error GoTo torneo_comenzar_Click_Err
-    Call ShowConsoleMsg("El sistema de torneos legacy fue retirado. Usa el panel de eventos/lobby.")
-    Exit Sub
     Call WriteComenzarTorneo
     Exit Sub
 torneo_comenzar_Click_Err:
