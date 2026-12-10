@@ -178,6 +178,14 @@ Private Const BTN_COOK_OFF     As String = "boton-cocinar-off.bmp"
 Private Const BTN_OFF_DEFAULT  As String = "boton-apagar-default.bmp"
 Private Const BTN_OFF_OVER     As String = "boton-apagar-over.bmp"
 Private Const BTN_OFF_OFF      As String = "boton-apagar-off.bmp"
+' Fallback mientras el pack no traiga fogata.bmp ni los botones de cocinar/apagar (Etapa 7 del merge oficial)
+Private Const CAMPFIRE_BACKGROUND      As String = "fogata.bmp"
+Private Const BTN_COOK_FALLBACK_DEFAULT As String = "boton-aceptar-default.bmp"
+Private Const BTN_COOK_FALLBACK_OVER    As String = "boton-aceptar-over.bmp"
+Private Const BTN_COOK_FALLBACK_OFF     As String = "boton-aceptar-off.bmp"
+Private Const BTN_OFF_FALLBACK_DEFAULT  As String = "boton-cancelar-default.bmp"
+Private Const BTN_OFF_FALLBACK_OVER     As String = "boton-cancelar-over.bmp"
+Private Const BTN_OFF_FALLBACK_OFF      As String = "boton-cancelar-off.bmp"
 
 Public campfireCookText    As String
 Public campfireNextText    As String
@@ -243,7 +251,7 @@ Public Sub RefreshPanel()
             secondsToNext = GetLocalSecondsToNext(ElapsedSeconds)
             campfireNextText = (secondsToNext \ SECONDS_PER_MINUTE) & ":" & format$(secondsToNext Mod SECONDS_PER_MINUTE, "00") & _
                     " (" & readyNow & "/" & (CookTotal - CookRetrieved) & ")"
-            If m_IngredientAmount > 0 Then campfireNextText = campfireNextText & " ï¿½ " & m_IngredientAmount & " " & JsonLanguage.Item("FOGATA_POR_COCINAR")
+            If m_IngredientAmount > 0 Then campfireNextText = campfireNextText & " - " & m_IngredientAmount & " " & JsonLanguage.Item("FOGATA_POR_COCINAR")
         End If
     Else
         Call InvCampfireOutput.ClearSlot(1)
@@ -510,7 +518,9 @@ End Sub
 
 Private Sub Form_Load()
     On Error GoTo Form_Load_Err
-    Me.Picture = LoadInterface("fogata.bmp")
+    Dim backgroundPicture As IPicture
+    Set backgroundPicture = LoadInterface(CAMPFIRE_BACKGROUND)
+    If Not backgroundPicture Is Nothing Then Me.Picture = backgroundPicture
     Call FormParser.Parse_Form(Me)
     cantidad.BackColor = RGB(18, 19, 13)
     Call LoadButtons
@@ -537,13 +547,29 @@ Private Sub LoadButtons()
     Call cBotonCerrar.Initialize(salir, "boton-cerrar-default.bmp", "boton-cerrar-over.bmp", "boton-cerrar-off.bmp", Me)
     Call cBotonMas.Initialize(cmdMas, "boton-sm-mas-default.bmp", "boton-sm-mas-over.bmp", "boton-sm-mas-off.bmp", Me)
     Call cBotonMenos.Initialize(cmdMenos, "boton-sm-menos-default.bmp", "boton-sm-menos-over.bmp", "boton-sm-menos-off.bmp", Me)
-    Call cBotonCocinar.Initialize(cmdCocinar, BTN_COOK_DEFAULT, BTN_COOK_OVER, BTN_COOK_OFF, Me)
-    Call cBotonApagar.Initialize(cmdApagar, BTN_OFF_DEFAULT, BTN_OFF_OVER, BTN_OFF_OFF, Me)
+    If InterfacePictureExists(BTN_COOK_DEFAULT) Then
+        Call cBotonCocinar.Initialize(cmdCocinar, BTN_COOK_DEFAULT, BTN_COOK_OVER, BTN_COOK_OFF, Me)
+    Else
+        Call cBotonCocinar.Initialize(cmdCocinar, BTN_COOK_FALLBACK_DEFAULT, BTN_COOK_FALLBACK_OVER, BTN_COOK_FALLBACK_OFF, Me)
+    End If
+    If InterfacePictureExists(BTN_OFF_DEFAULT) Then
+        Call cBotonApagar.Initialize(cmdApagar, BTN_OFF_DEFAULT, BTN_OFF_OVER, BTN_OFF_OFF, Me)
+    Else
+        Call cBotonApagar.Initialize(cmdApagar, BTN_OFF_FALLBACK_DEFAULT, BTN_OFF_FALLBACK_OVER, BTN_OFF_FALLBACK_OFF, Me)
+    End If
     Exit Sub
 LoadButtons_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmCampfire.LoadButtons", Erl)
     Resume Next
 End Sub
+
+Private Function InterfacePictureExists(ByVal interfaceFile As String) As Boolean
+    On Error GoTo InterfacePictureExists_Err
+    InterfacePictureExists = Not (LoadInterface(interfaceFile) Is Nothing)
+    Exit Function
+InterfacePictureExists_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmCampfire.InterfacePictureExists", Erl)
+End Function
 
 Private Sub Form_KeyPress(KeyAscii As Integer)
     On Error GoTo Form_KeyPress_Err
