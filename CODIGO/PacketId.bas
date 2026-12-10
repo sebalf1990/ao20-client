@@ -487,9 +487,9 @@ Public Enum ClientPacketID
     eCrearEvento
     eBanTemporal
     eCancelarExit
-    eCrearTorneo            ' DEPRECADO 2026-08-05: torneo legacy enterrado
-    eComenzarTorneo         ' DEPRECADO 2026-08-05
-    eCancelarTorneo         ' DEPRECADO 2026-08-05
+    eCrearTorneo
+    eComenzarTorneo
+    eCancelarTorneo
     eBusquedaTesoro
     eCompletarViaje
     eBovedaMoveItem
