@@ -160,6 +160,15 @@ Public particle_group_last   As Long
 Public StreamData()          As Stream
 Public ParticulasTotales     As Integer
 
+' Weather particles (rain 58, snow 57) are authored for the classic HUD viewport (736x608): a spawn
+' line at y=0 800-1000 px wide and a fall of up to ~640 px. When the viewport is larger (FULL,
+' 1024x768) the spawn line and the fall are stretched and the particle count grows by the same
+' factor, so the view is covered with the same density.
+Private Const METEO_PARTICLE_HALF_SIZE As Long = 16
+Private m_MeteoStreamId                As Long
+Private m_MeteoFitWidth                As Long
+Private m_MeteoFitHeight               As Long
+
 ' FIN - PARTICULAS
 Public Function Particle_Group_Create(ByVal map_x As Integer, _
                                       ByVal map_y As Integer, _
@@ -236,6 +245,11 @@ Public Function Particle_Group_Remove_All() As Boolean
             End If
         End If
     Next Index
+    ' The meteo index may be reused by the next group: forget it so SwitchMap does not remove someone else's.
+    If Not Particle_Group_Check(MeteoParticle) Then
+        MeteoParticle = 0
+        m_MeteoStreamId = 0
+    End If
     Particle_Group_Remove_All = True
     Exit Function
 Particle_Group_Remove_All_Err:
@@ -740,6 +754,75 @@ Particle_Type_Get_Err:
     Resume Next
 End Function
 
+Private Sub MeteoParticle_FitToViewport(ByVal viewportWidth As Long, ByVal viewportHeight As Long)
+    On Error GoTo MeteoParticle_FitToViewport_Err
+    Dim spanMin  As Long
+    Dim spanMax  As Long
+    Dim spanMid  As Long
+    Dim halfSpan As Long
+    Dim scaleX   As Double
+    Dim scaleY   As Double
+    Dim newCount As Long
+    m_MeteoFitWidth = viewportWidth
+    m_MeteoFitHeight = viewportHeight
+    If MeteoParticle <= 0 Then Exit Sub
+    With particle_group_list(MeteoParticle)
+        spanMin = .x1
+        spanMax = .x2
+        If spanMin > spanMax Then
+            spanMin = .x2
+            spanMax = .x1
+        End If
+        scaleX = 1
+        If spanMax > spanMin And spanMax - spanMin < viewportWidth Then scaleX = viewportWidth / (spanMax - spanMin)
+        scaleY = 1
+        If viewportHeight > VIEWPORT_HUD_HEIGHT Then scaleY = viewportHeight / VIEWPORT_HUD_HEIGHT
+        If scaleX = 1 And scaleY = 1 Then Exit Sub
+        spanMid = (spanMin + spanMax) \ 2
+        halfSpan = CLng((spanMax - spanMin) * scaleX) \ 2
+        ' Keep the authored direction of x1/x2 (snow goes from 500 to -500)
+        If .x1 <= .x2 Then
+            .x1 = spanMid - halfSpan
+            .x2 = spanMid + halfSpan
+        Else
+            .x1 = spanMid + halfSpan
+            .x2 = spanMid - halfSpan
+        End If
+        .life1 = CLng(.life1 * scaleY)
+        .life2 = CLng(.life2 * scaleY)
+        newCount = CLng(.particle_count * scaleX * scaleY)
+    End With
+    If newCount > particle_group_list(MeteoParticle).particle_count Then
+        ReDim Preserve particle_group_list(MeteoParticle).particle_stream(1 To newCount)
+        particle_group_list(MeteoParticle).particle_count = newCount
+    End If
+    Exit Sub
+MeteoParticle_FitToViewport_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.MeteoParticle_FitToViewport", Erl)
+End Sub
+
+' Draws the rain/snow particle centered on the given gameplay viewport, spawning at its top edge.
+' If the viewport size changed (F11 HUD <-> FULL) the particle is rebuilt for the new size first.
+Public Sub Engine_MeteoParticle_RenderInViewport(ByVal viewportLeft As Long, ByVal viewportTop As Long, ByVal viewportWidth As Long, ByVal viewportHeight As Long)
+    On Error GoTo Engine_MeteoParticle_RenderInViewport_Err
+    Dim spawnCenterX As Long
+    If MeteoParticle <= 0 Then Exit Sub
+    If viewportWidth <> m_MeteoFitWidth Or viewportHeight <> m_MeteoFitHeight Then
+        If m_MeteoStreamId > 0 Then
+            Call Engine_MeteoParticle_Set(m_MeteoStreamId, True)
+        Else
+            m_MeteoFitWidth = viewportWidth
+            m_MeteoFitHeight = viewportHeight
+        End If
+        If MeteoParticle <= 0 Then Exit Sub
+    End If
+    spawnCenterX = (CLng(particle_group_list(MeteoParticle).x1) + particle_group_list(MeteoParticle).x2) \ 2 - METEO_PARTICLE_HALF_SIZE
+    Call Particle_Group_Render(MeteoParticle, viewportLeft + viewportWidth \ 2 - spawnCenterX, viewportTop)
+    Exit Sub
+Engine_MeteoParticle_RenderInViewport_Err:
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.Engine_MeteoParticle_RenderInViewport", Erl)
+End Sub
+
 Public Function Engine_MeteoParticle_Get() As Long
     On Error GoTo Engine_MeteoParticle_Get_Err
     Engine_MeteoParticle_Get = MeteoParticle
@@ -763,14 +846,37 @@ Map_Particle_Group_Get_Err:
     Resume Next
 End Function
 
+' Particle_Group_Remove only flags the group; nobody renders the old meteo group once MeteoParticle
+' points elsewhere, so it would never be freed (one leak per rain end or F11). Destroy it directly.
+Private Sub MeteoParticle_Destroy()
+    On Error GoTo MeteoParticle_Destroy_Err
+    If Particle_Group_Check(MeteoParticle) Then Call Particle_Group_Destroy(MeteoParticle)
+    MeteoParticle = 0
+    m_MeteoStreamId = 0
+    Exit Sub
+MeteoParticle_Destroy_Err:
+    MeteoParticle = 0
+    m_MeteoStreamId = 0
+    Call RegistrarError(Err.Number, Err.Description, "Graficos_Particulas.MeteoParticle_Destroy", Erl)
+End Sub
+
 Public Sub Engine_MeteoParticle_Set(ByVal meteo_part As Long, Optional ByVal already_started As Boolean = True)
     On Error GoTo Engine_MeteoParticle_Set_Err
     If (meteo_part = -1) And (MeteoParticle <> 0) Then
-        Call Particle_Group_Remove(MeteoParticle)
+        Call MeteoParticle_Destroy
     ElseIf (meteo_part <> -1) Then
-        If MeteoParticle <> 0 Then Call Particle_Group_Remove(MeteoParticle)
+        If MeteoParticle <> 0 Then Call MeteoParticle_Destroy
         MeteoParticle = General_Particle_Create(meteo_part, -1, -1)
+        If MeteoParticle <= 0 Then
+            MeteoParticle = 0
+            Exit Sub
+        End If
         MeteoIndex = particle_group_last
+        m_MeteoStreamId = 0
+        If meteo_part = Particula_Lluvia Or meteo_part = Particula_Nieve Then
+            m_MeteoStreamId = meteo_part
+            Call MeteoParticle_FitToViewport(g_viewport_logical_width, g_viewport_logical_height)
+        End If
         Dim i As Integer
         For i = 1 To 500
             Call Particle_Group_Render(MeteoParticle, -1000, -1000)

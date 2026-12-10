@@ -549,20 +549,13 @@ Sub RenderScreen(ByVal center_x As Integer, _
     Next y
     If MeteoParticle >= LBound(particle_group_list) And MeteoParticle <= UBound(particle_group_list) Then
         If particle_group_list(MeteoParticle).active Then
-            If MapDat.LLUVIA Then
-                'Screen positions were hardcoded by now
-                screenX = 250
-                screenY = 0
-                Call Particle_Group_Render(MeteoParticle, screenX, screenY)
+            If GetCurrentWeatherEffect() = e_WeatherRain Then
+                Call RenderMeteoParticleInViewport
                 LastOffsetX = ParticleOffsetX
                 LastOffsetY = ParticleOffsetY
-            End If
-            If MapDat.NIEVE Then
+            ElseIf GetCurrentWeatherEffect() = e_WeatherSnow Then
                 If Graficos_Particulas.Engine_MeteoParticle_Get <> 0 Then
-                    'Screen positions were hardcoded by now
-                    screenX = 250 + gameplay_render_offset.x
-                    screenY = 0 + gameplay_render_offset.y
-                    Call Particle_Group_Render(MeteoParticle, screenX, screenY)
+                    Call RenderMeteoParticleInViewport
                 End If
             End If
         Else
@@ -757,6 +750,21 @@ Public Sub InitializeProjectile(ByRef Projectile As Projectile, ByVal StartX As 
     Exit Sub
 InitializeProjectile_Err:
     Call RegistrarError(Err.Number, Err.Description, "TileEngine_RenderScreen.InitializeProjectile_Err", Erl)
+End Sub
+
+' Rain and snow are anchored to the gameplay viewport (HUD 8,152 736x608; FULL 0,0 1024x768).
+' Before they were drawn at a fixed (250, 0) of the renderer: in HUD the top 152 px of the fall
+' were hidden behind the top panel and in FULL the right ~290 px of the view had no rain.
+Private Sub RenderMeteoParticleInViewport()
+    On Error GoTo RenderMeteoParticleInViewport_Err
+    If g_game_state.State = e_state_gameplay_screen Then
+        Call Engine_MeteoParticle_RenderInViewport(g_viewport_logical_left, g_viewport_logical_top, g_viewport_logical_width, g_viewport_logical_height)
+    Else
+        Call Engine_MeteoParticle_RenderInViewport(0, 0, g_viewport_logical_width, g_viewport_logical_height)
+    End If
+    Exit Sub
+RenderMeteoParticleInViewport_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_RenderScreen.RenderMeteoParticleInViewport", Erl)
 End Sub
 
 Private Sub RenderScreen_NombreMapa()
