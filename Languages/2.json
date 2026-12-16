@@ -795,5 +795,15 @@
     "MENSAJE_MAPA_ENTREGA": "Delivery map: ",
     "MENSAJE_ENTREGAR_A": "Deliver to: ",
     "LBL_TOGGLE_AUTO_COMBAT": "Auto combat (NPC)",
-    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTO-COMBAT ON]"
+    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTO-COMBAT ON]",
+    "FOGATA_DURA": "The campfire lasts",
+    "FOGATA_MINUTOS": "more min",
+    "FOGATA_TODO_LISTO": "All done, collect your food",
+    "FOGATA_SIN_COCCION": "Drop raw food and press Cook",
+    "FOGATA_CONFIRMAR_APAGAR": "Put out the campfire? Anything cooking will be lost.",
+    "FOGATA_CASILLERO_COMBUSTIBLE": "Stoke",
+    "FOGATA_CASILLERO_INGREDIENTE": "Raw",
+    "FOGATA_CASILLERO_SALIDA": "Cooked",
+    "FOGATA_SALIDA_OCUPADA": "There's other food at the campfire. Collect it first.",
+    "FOGATA_POR_COCINAR": "waiting to cook"
 }

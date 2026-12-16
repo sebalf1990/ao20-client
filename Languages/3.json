@@ -795,5 +795,15 @@
   "MENSAJE_MAPA_ENTREGA": "Mapa de entrega: ",
   "MENSAJE_ENTREGAR_A": "Entregar a: ",
   "LBL_TOGGLE_AUTO_COMBAT": "Combate automático (NPC)",
-  "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ATIVO]"
+  "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ATIVO]",
+  "FOGATA_DURA": "A fogueira dura",
+  "FOGATA_MINUTOS": "min a mais",
+  "FOGATA_TODO_LISTO": "Tudo pronto, retire sua comida",
+  "FOGATA_SIN_COCCION": "Coloque um alimento cru e aperte Cozinhar",
+  "FOGATA_CONFIRMAR_APAGAR": "Apagar a fogueira? O que estiver cozinhando será perdido.",
+  "FOGATA_CASILLERO_COMBUSTIBLE": "Carvão",
+  "FOGATA_CASILLERO_INGREDIENTE": "Ingrediente",
+  "FOGATA_CASILLERO_SALIDA": "Saída",
+  "FOGATA_SALIDA_OCUPADA": "Já há outra comida na fogueira. Retire-a primeiro.",
+  "FOGATA_POR_COCINAR": "para cozinhar"
 }

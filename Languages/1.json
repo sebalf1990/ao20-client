@@ -796,5 +796,15 @@
     "MENSAJE_MAPA_ENTREGA" : "Mapa de entrega: ",
     "MENSAJE_ENTREGAR_A" : "Entregar a: ",
     "LBL_TOGGLE_AUTO_COMBAT": "Acción automática (NPC)",
-    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ACTIVO]"
+    "MENSAJE_AUTOCOMBATE_ACTIVO": "[AUTOCOMBATE ACTIVO]",
+    "FOGATA_DURA": "La fogata dura",
+    "FOGATA_MINUTOS": "min más",
+    "FOGATA_TODO_LISTO": "¡Listo! Retiralo",
+    "FOGATA_SIN_COCCION": "Arrastrá un alimento crudo",
+    "FOGATA_CONFIRMAR_APAGAR": "¿Apagar la fogata? Se perderá lo que se esté cocinando.",
+    "FOGATA_CASILLERO_COMBUSTIBLE": "Atizar",
+    "FOGATA_CASILLERO_INGREDIENTE": "Crudo",
+    "FOGATA_CASILLERO_SALIDA": "Cocido",
+    "FOGATA_SALIDA_OCUPADA": "Ya hay otra comida en la fogata. Retirala primero.",
+    "FOGATA_POR_COCINAR": "por cocinar"
 }

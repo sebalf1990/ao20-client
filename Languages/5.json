@@ -795,5 +795,15 @@
   "MENSAJE_MAPA_ENTREGA": "Mappa di consegna: ",
   "MENSAJE_ENTREGAR_A": "Consegnare a: ",
   "LBL_TOGGLE_AUTO_COMBAT": "Combattimento automatico (NPC)",
-  "MENSAJE_AUTOCOMBATE_ACTIVO": "[COMBATTIMENTO AUTO ATTIVO]"
+  "MENSAJE_AUTOCOMBATE_ACTIVO": "[COMBATTIMENTO AUTO ATTIVO]",
+  "FOGATA_DURA": "Il falò dura ancora",
+  "FOGATA_MINUTOS": "min",
+  "FOGATA_TODO_LISTO": "Tutto pronto, ritira il tuo cibo",
+  "FOGATA_SIN_COCCION": "Deposita un alimento crudo e premi Cucina",
+  "FOGATA_CONFIRMAR_APAGAR": "Spegnere il falò? Ciò che sta cuocendo andrà perso.",
+  "FOGATA_CASILLERO_COMBUSTIBLE": "Carbone",
+  "FOGATA_CASILLERO_INGREDIENTE": "Ingrediente",
+  "FOGATA_CASILLERO_SALIDA": "Uscita",
+  "FOGATA_SALIDA_OCUPADA": "C'è già un altro cibo sul falò. Ritiralo prima.",
+  "FOGATA_POR_COCINAR": "da cucinare"
 }
