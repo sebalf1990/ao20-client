@@ -2605,6 +2605,9 @@ End Sub
 
 Public Sub DrawInterfaceCampfire()
     On Error GoTo DrawInterfaceCampfire_Err
+    ' AO20: el fondo 100840 llega con el pack grafico oficial 2026-12 (nuestro NumGrh es 95022) y el cliente
+    ' compila con BoundsCheck=0: sin el Grh no se dibuja el fondo (mismo criterio que Group.bas HideArrowGrh).
+    Const CAMPFIRE_BACKGROUND_GRH As Long = 100840
     If Not frmCampfire.InvCampfireUser.NeedsRedraw And Not frmCampfire.InvCampfireCoal.NeedsRedraw And Not frmCampfire.InvCampfireIngredient.NeedsRedraw _
             And Not frmCampfire.InvCampfireOutput.NeedsRedraw And Not frmCampfire.campfireNeedsRedraw Then Exit Sub
     frmCampfire.campfireNeedsRedraw = False
@@ -2615,7 +2618,9 @@ Public Sub DrawInterfaceCampfire()
     InvRect.Bottom = frmCampfire.interface.ScaleHeight
     RenderCullingRect = InvRect
     Call Engine_BeginScene
-    Call Draw_GrhIndex(100840, 0, 0)
+    If CAMPFIRE_BACKGROUND_GRH <= MaxGrh Then
+        If GrhData(CAMPFIRE_BACKGROUND_GRH).FileNum <> 0 Then Call Draw_GrhIndex(CAMPFIRE_BACKGROUND_GRH, 0, 0)
+    End If
     Call frmCampfire.InvCampfireUser.DrawInventory
     Call frmCampfire.InvCampfireCoal.DrawInventory
     Call frmCampfire.InvCampfireIngredient.DrawInventory
