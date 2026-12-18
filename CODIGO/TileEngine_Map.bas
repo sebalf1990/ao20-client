@@ -494,6 +494,7 @@ Public Sub RenderFloorLightGlows(ByVal min_x As Long, ByVal max_x As Long, ByVal
     Dim saved_dest_blend As Long
     Dim saved_alpha_test As Long
     
+    If Not LucesRedondas.HasVisibleGlow(min_x, max_x, min_y, max_y) Then Exit Sub
     Call SpriteBatch.Flush
     Call SpriteBatch.SetTexture(Nothing)
     saved_color_op = DirectDevice.GetTextureStageState(0, D3DTSS_COLOROP)

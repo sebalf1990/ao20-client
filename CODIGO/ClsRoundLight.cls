@@ -150,6 +150,28 @@ RenderGlowAll_Err:
     Resume Next
 End Sub
 
+Public Function HasVisibleGlow(ByVal min_x As Long, ByVal max_x As Long, ByVal min_y As Long, ByVal max_y As Long) As Boolean
+    On Error GoTo HasVisibleGlow_Err
+    ' Mismo culling que RenderGlowAll: sin ninguna luz que dibujar el pase de brillo no toca el device
+    Dim light_index As Long
+    Dim range_tiles As Long
+    For light_index = 1 To NumLights
+        With light_list(light_index)
+            If .active Then
+                range_tiles = .range
+                If range_tiles > GLOW_MAX_RANGE_TILES Then range_tiles = GLOW_MAX_RANGE_TILES
+                If .map_x + range_tiles >= min_x And .map_x - range_tiles <= max_x And .map_y + range_tiles >= min_y And .map_y - range_tiles <= max_y Then
+                    HasVisibleGlow = True
+                    Exit Function
+                End If
+            End If
+        End With
+    Next light_index
+    Exit Function
+HasVisibleGlow_Err:
+    Call RegistrarError(Err.Number, Err.Description, "clsLucesRedondas.HasVisibleGlow", Erl)
+End Function
+
 Public Function Delete_All_LigthRound(Optional RenderFinal As Boolean = True)
     On Error GoTo Delete_All_LigthRound_Err
     If NumLights > 0 Then Erase light_list
