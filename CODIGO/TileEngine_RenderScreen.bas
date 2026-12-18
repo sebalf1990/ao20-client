@@ -32,6 +32,9 @@ Public Const hotkey_render2_posY = 79
 Public Const GRH_HOTKEY_ARROW_HIDE = 19204
 Public Const GRH_HOTKEY_ARROW_SHOW = 19205
 Public Const HOTKEY_SLOT_SIZE = 32
+' HUD clasico: el renderer se recorta en 8..744 (ApplyRendererHudClip) y el slot 10 termina en 754;
+' la tecla va pegada a la izquierda del slot como antes de 9a33081e para que se lea entera. En FULL, centrada.
+Private Const HOTKEY_LABEL_HUD_OFFSET_X = 2
 
 Private Type t_CursorPoint
     x As Long
@@ -393,6 +396,7 @@ Sub RenderScreen(ByVal center_x As Integer, _
         screenY = screenY + TilePixelHeight
     Next y
     Call ViewportNeighbor_RenderLayer(3, RawBufferedMinX, RawBufferedMaxX, RawBufferedMinY, RawBufferedMaxY, StartBufferedX - MinBufferedX * TilePixelWidth, StartBufferedY - MinBufferedY * TilePixelHeight)
+    Call RenderFloorLightGlows(MinBufferedX, MaxBufferedX, MinBufferedY, MaxBufferedY, StartBufferedX, StartBufferedY)
     ' Bounds check: tX/tY can exceed the map right after a map switch (old position) in FULL view.
     If InfoItemsEnRender And tX >= XMinMapSize And tX <= XMaxMapSize And tY >= YMinMapSize And tY <= YMaxMapSize Then
         With MapData(tX, tY)
@@ -842,9 +846,17 @@ Private Sub DrawHotkey(ByVal HkIndex As Integer, ByVal PosX As Integer, ByVal Po
         End If
     End If
     If LenB(HotkeyLabels(HkIndex)) <> 0 Then
-        Call Engine_Text_Render(HotkeyLabels(HkIndex), PosX + (HOTKEY_SLOT_SIZE - HotkeyLabelWidths(HkIndex)) \ 2, PosY + 26, COLOR_WHITE, 1, False)
+        Call Engine_Text_Render(HotkeyLabels(HkIndex), PosX + HotkeyLabelOffsetX(HkIndex), PosY + 26, COLOR_WHITE, 1, False)
     End If
 End Sub
+
+Private Function HotkeyLabelOffsetX(ByVal HkIndex As Integer) As Integer
+    If ViewportDebug_IsFullscreen() Then
+        HotkeyLabelOffsetX = (HOTKEY_SLOT_SIZE - HotkeyLabelWidths(HkIndex)) \ 2
+    Else
+        HotkeyLabelOffsetX = HOTKEY_LABEL_HUD_OFFSET_X
+    End If
+End Function
 
 Private Sub RenderAutoCombatIndicator()
     On Error GoTo RenderAutoCombatIndicator_Err

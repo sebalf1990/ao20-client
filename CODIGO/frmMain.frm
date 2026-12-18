@@ -1286,11 +1286,12 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00E0E0E0&
       Height          =   495
-      Left            =   11400
+      Left            =   11640
       TabIndex        =   15
-      Top             =   7170
+      Top             =   7140
       Visible         =   0   'False
-      Width           =   3900
+      Width           =   3540
+      WordWrap        =   -1  'True
    End
    Begin VB.Label fps 
       Alignment       =   2  'Center

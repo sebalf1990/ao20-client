@@ -741,6 +741,7 @@
   "MENSAJE_DESCRIPCION_GUION_INVALIDO":"I trattini non sono ammessi nella descrizione.",
   "LABEL_VRAM_USAGE":"soglia VRAM:",
   "LABEL_AMBIENT_LIGHT" : "Luce ambientale:",
+  "LABEL_QUEST_VOICE" : "Voce delle missioni",
   "LABEL_CHATMODE_NORMAL" : "Normal",
   "LABEL_CHATMODE_GLOBAL": "Globale",
   "LABEL_CHATMODE_PRIVATE": "Privato",

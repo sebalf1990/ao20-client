@@ -422,6 +422,20 @@ Public timerElapsedTime       As Single
 Public timerTicksPerFrame     As Single
 Public engineBaseSpeed        As Single
 Public UpdateLights           As Boolean
+
+Public Const LIGHT_TILE_PIXELS        As Long = 32
+Public Const ROUND_LIGHT_MIN_RANGE    As Integer = 100
+Public Const ROUND_LIGHT_RANGE_OFFSET As Integer = 99
+Public Const LEGACY_SQUARE_RANGE_BONUS As Integer = 1
+' Tope de Create_Light_To_Map (rango Byte): un CreaLuz con rango > 354 desbordaba CByte
+Public Const ROUND_LIGHT_MAX_RANGE    As Integer = 255
+
+Public Const GLOW_SEGMENTS        As Long = 24
+Public Const GLOW_MAX_RANGE_TILES As Long = 8
+Public Const GLOW_CENTER_ALPHA    As Long = 150
+Public Const GLOW_CHANNEL_MAX As Long = 255
+Public Const GLOW_INNER_RADIUS_FACTOR As Single = 0.4
+
 Public NumBodies              As Integer
 Public Numheads               As Integer
 Public NumFxs                 As Integer

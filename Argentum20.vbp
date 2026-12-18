@@ -85,7 +85,6 @@ Form=CODIGO\FrmQuest.frm
 Form=CODIGO\frmQuestInfo.frm
 Form=CODIGO\Frmcarga.frm
 Form=CODIGO\frmCerrar.frm
-Class=clsLucesCuadradas; CODIGO\clsLucesCuadradas.cls
 Module=Graficos_Particulas; CODIGO\Graficos_Particulas.bas
 Module=Fonts; CODIGO\Fonts.bas
 Module=TextRenderer; CODIGO\TextRenderer.bas

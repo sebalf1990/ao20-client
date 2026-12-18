@@ -260,6 +260,25 @@ Begin VB.Form frmOpciones
          Top             =   600
          Width           =   3375
       End
+      Begin VB.Label lblSndDescNpcsQuest 
+         BackStyle       =   0  'Transparent
+         Caption         =   "Voz de misiones"
+         BeginProperty Font 
+            Name            =   "Arial"
+            Size            =   8.25
+            Charset         =   0
+            Weight          =   700
+            Underline       =   0   'False
+            Italic          =   0   'False
+            Strikethrough   =   0   'False
+         EndProperty
+         ForeColor       =   &H00FFFFFF&
+         Height          =   255
+         Left            =   615
+         TabIndex        =   203
+         Top             =   3135
+         Width           =   3000
+      End
       Begin VB.Image chkSndDescNpcsQuest 
          Height          =   255
          Left            =   255
@@ -762,6 +781,7 @@ Private Sub Form_Load()
     Call loadVramComboOptions
     lbl_VRAM = JsonLanguage.Item("LABEL_VRAM_USAGE")
     lbl_AmbientLight = JsonLanguage.Item("LABEL_AMBIENT_LIGHT")
+    lblSndDescNpcsQuest = JsonLanguage.Item("LABEL_QUEST_VOICE")
     cmbEquipmentStyle.ListIndex = GetSettingAsByte("OPCIONES", "EquipmentIndicator", 0)
     txtRed.text = GetSettingAsByte("OPCIONES", "EquipmentIndicatorRedColor", 255)
     txtGreen.text = GetSettingAsByte("OPCIONES", "EquipmentIndicatorGreenColor", 255)
