@@ -4368,7 +4368,7 @@ Private Sub HandleGuildNews()
         If ClanNivel >= cfgGuildLevelSafe Then beneficiosTxt = beneficiosTxt & JsonLanguage.Item("MENSAJE_SEGURO_CLAN") & vbCrLf
         If ClanNivel >= cfgGuildLevelShowHPBar Then beneficiosTxt = beneficiosTxt & JsonLanguage.Item("MENSAJE_VER_VIDA_MANA") & vbCrLf
         If ClanNivel >= cfgGuildLevelSeeInvisible Then beneficiosTxt = beneficiosTxt & JsonLanguage.Item("MENSAJE_VERSE_INVISIBLE") & vbCrLf
-        beneficiosTxt = beneficiosTxt & JsonLanguage.Item("MENSAJE_BENEFICIOS_MAX_MIEMBROS") & cfgGuildMembersByLevel(ClanNivel)
+        beneficiosTxt = beneficiosTxt & JsonLanguage.Item("MENSAJE_BENEFICIOS_MAX_MIEMBROS") & GuildMembersForLevel(ClanNivel)
         .beneficios = beneficiosTxt
     End With
     frmGuildNews.Show vbModeless, GetGameplayForm()
@@ -4529,13 +4529,13 @@ Private Sub HandleGuildLeaderInfo()
         Dim Padding As String
         Padding = Space$(18)
         Dim beneficiosTxt As String
-        beneficiosTxt = Padding & JsonLanguage.Item("MENSAJE_BENEFICIOS_MAX_MIEMBROS") & cfgGuildMembersByLevel(Nivel)
+        beneficiosTxt = Padding & JsonLanguage.Item("MENSAJE_BENEFICIOS_MAX_MIEMBROS") & GuildMembersForLevel(Nivel)
         If Nivel >= cfgGuildLevelCallSupport Then beneficiosTxt = beneficiosTxt & " / " & JsonLanguage.Item("MENSAJE_PEDIR_AYUDA")
         If Nivel >= cfgGuildLevelSafe Then beneficiosTxt = beneficiosTxt & " / " & JsonLanguage.Item("MENSAJE_SEGURO_CLAN")
         If Nivel >= cfgGuildLevelShowHPBar Then beneficiosTxt = beneficiosTxt & " / " & JsonLanguage.Item("MENSAJE_VER_VIDA_MANA")
         If Nivel >= cfgGuildLevelSeeInvisible Then beneficiosTxt = beneficiosTxt & " / " & JsonLanguage.Item("MENSAJE_VERSE_INVISIBLE")
         .beneficios = beneficiosTxt
-        .maxMiembros = cfgGuildMembersByLevel(Nivel)
+        .maxMiembros = GuildMembersForLevel(Nivel)
         .Show , GetGameplayForm()
     End With
     Exit Sub
@@ -6339,14 +6339,24 @@ HandleChangeSkinSlot_Error:
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en el procedimiento HandleChangeSkinSlot del módulo Módulo Protocol en la línea: " & Erl())
 End Sub
 
+Private Function GuildMembersForLevel(ByVal GuildLevel As Long) As Byte
+    'Max members for a clan level; 0 outside 1..cfgMaxGuildLevel (also before eGuildConfig arrives)
+    If GuildLevel < 1 Or GuildLevel > cfgMaxGuildLevel Then Exit Function
+    GuildMembersForLevel = cfgGuildMembersByLevel(GuildLevel)
+End Function
+
 Public Sub HandleGuildConfig()
     cfgGuildLevelCallSupport = Reader.ReadInt8
     cfgGuildLevelSeeInvisible = Reader.ReadInt8
     cfgGuildLevelSafe = Reader.ReadInt8
     cfgGuildLevelShowHPBar = Reader.ReadInt8
     cfgMaxGuildLevel = Reader.ReadInt8()
-    If cfgMaxGuildLevel > 0 Then ReDim cfgGuildMembersByLevel(1 To cfgMaxGuildLevel)
-    Dim i As Byte
+    If cfgMaxGuildLevel > 0 Then
+        ReDim cfgGuildMembersByLevel(1 To cfgMaxGuildLevel)
+    Else
+        ReDim cfgGuildMembersByLevel(1 To 1)
+    End If
+    Dim i As Long
     For i = 1 To cfgMaxGuildLevel
         cfgGuildMembersByLevel(i) = Reader.ReadInt8()
     Next i
