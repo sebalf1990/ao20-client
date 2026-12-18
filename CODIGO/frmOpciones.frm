@@ -1790,12 +1790,13 @@ Public Function getMaxAvailablePhysicalMemoryInMb() As Long
 End Function
 Public Sub ToggleSoundDescNpcsQuest()
     On Error GoTo toggleSoundDescNpcsQuest_Err
-    If ao20audio.SndDescNpcsQuestEnabled Then
-        ao20audio.SndDescNpcsQuestEnabled = False
+    ' Byte: True (-1) desborda (error 6) y el Resume Next dejaba la opcion apagada para siempre.
+    If ao20audio.SndDescNpcsQuestEnabled = 1 Then
+        ao20audio.SndDescNpcsQuestEnabled = 0
     Else
-        ao20audio.SndDescNpcsQuestEnabled = True
+        ao20audio.SndDescNpcsQuestEnabled = 1
     End If
-    If Not ao20audio.SndDescNpcsQuestEnabled Then
+    If ao20audio.SndDescNpcsQuestEnabled = 0 Then
         chkSndDescNpcsQuest.Picture = Nothing
     Else
         chkSndDescNpcsQuest.Picture = LoadInterface("check-amarillo.bmp")
