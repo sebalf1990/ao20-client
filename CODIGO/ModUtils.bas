@@ -2507,8 +2507,9 @@ Public Function NpcInTileToTxtParser(ByRef Fields() As String, ByVal bytHeader A
     Dim NpcIndex             As String
     Dim ParalisisTime        As String
     Dim InmovilizedTime      As String
-    Dim TmpNpcIndex as Integer
-    TmpNpcIndex = Fields(0)
+    Dim TmpNpcIndex          As Integer
+    Dim FightingInfo()       As String
+    TmpNpcIndex = CInt(Fields(0))
     NpcName = NpcData(TmpNpcIndex).Name
     Fields(0) = NpcName
     NpcElementalTags = CLng(Fields(1))
@@ -2518,46 +2519,60 @@ Public Function NpcInTileToTxtParser(ByRef Fields() As String, ByVal bytHeader A
     NpcStatusMask = CLng(SplitNpcStatus(5))
     NpcIndex = SplitNpcStatus(4)
     If NpcIndex <> "" Then
-        extraInfo = extraInfo & " NpcIndex: " & NpcIndex
+        extraInfo = extraInfo & " [NpcIndex: " & NpcIndex & "]"
     End If
     If NpcData(TmpNpcIndex).level > 0 Then
         extraInfo = extraInfo & " " & "[" & JsonLanguage.Item("MENSAJE_NIVEL") & ":" & NpcData(TmpNpcIndex).level & "]"
     End If
     If NpcStatusMask > 0 Then
+        If IsSet(NpcStatusMask, e_NpcInfoMask.Dying) Then
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_AGONIZANDO") & "]"
+        End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.AlmostDead) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_CASIMUERTO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_CASIMUERTO") & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.SeriouslyWounded) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_GRAVEMENTE_HERIDO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_GRAVEMENTE_HERIDO") & "]"
+        End If
+        If IsSet(NpcStatusMask, e_NpcInfoMask.BadlyWounded) Then
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_MALHERIDO") & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.Wounded) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_HERIDO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_HERIDO") & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.LightlyWounded) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_LEVEMENTE_HERIDO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_LEVEMENTE_HERIDO") & "]"
+        End If
+        If IsSet(NpcStatusMask, e_NpcInfoMask.Bruised) Then
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_GOLPEADO") & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.Intact) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_INTACTO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_INTACTO") & "]"
+        End If
+        If IsSet(NpcStatusMask, e_NpcInfoMask.Poisoned) Then
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_ENVENENADO") & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.Paralized) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_PARALIZADO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_PARALIZADO")
             ParalisisTime = SplitNpcStatus(1)
             If ParalisisTime <> "" Then
-                extraInfo = extraInfo & "(" & ParalisisTime & "s)" & "]"
+                extraInfo = extraInfo & " (" & ParalisisTime & "s)"
             End If
+            extraInfo = extraInfo & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.Inmovilized) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_INMOVILIZADO") & "]"
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_INMOVILIZADO")
             InmovilizedTime = SplitNpcStatus(2)
             If InmovilizedTime <> "" Then
-                extraInfo = extraInfo & "(" & InmovilizedTime & "s)" & "]"
+                extraInfo = extraInfo & " (" & InmovilizedTime & "s)"
             End If
+            extraInfo = extraInfo & "]"
         End If
         If IsSet(NpcStatusMask, e_NpcInfoMask.Fighting) Then
-            extraInfo = extraInfo & "[" & JsonLanguage.Item("MENSAJE_ESTADO_PELEANDO")
-            NpcFightingWith = Split(SplitNpcStatus(3), "|")(0)
-            NpcFightingWithTimer = Split(SplitNpcStatus(3), "|")(1)
-            extraInfo = extraInfo & NpcFightingWith & "(" & NpcFightingWithTimer & "s)" & "]"
+            FightingInfo = Split(SplitNpcStatus(3), "|")
+            NpcFightingWith = FightingInfo(0)
+            NpcFightingWithTimer = FightingInfo(1)
+            extraInfo = extraInfo & " [" & JsonLanguage.Item("MENSAJE_ESTADO_PELEANDO") & NpcFightingWith & " (" & NpcFightingWithTimer & "s)]"
         End If
     End If
     Fields(1) = ElementalTagsToTxtParser(NpcElementalTags)
