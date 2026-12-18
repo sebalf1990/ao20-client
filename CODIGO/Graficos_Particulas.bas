@@ -1150,7 +1150,7 @@ Public Function General_Particle_Create(ByVal ParticulaInd As Long, _
     General_Particle_Create = Graficos_Particulas.Particle_Group_Create(x, y, StreamData(ParticulaInd).grh_list, rgb_list(), particleCount, id, AlphaBlend, aliveCounter, _
             frameSpeed, , x1, y1, angle, vecx1, vecx2, vecy1, vecy2, life1, life2, friction, spinSpeedL, gravity, gravStrength, bounceStrength, x2, y2, XMove, moveX1, moveX2, _
             moveY1, moveY2, YMove, spinSpeedH, spin, grhResize, grhResizeX, grhResizeY, noBorrar)
-    If General_Particle_Create <> 0 Then
+    If General_Particle_Create <> 0 And ParticulaInd <= UBound(StreamFade) Then
         Call Particle_Group_Set_Fade(General_Particle_Create, StreamFade(ParticulaInd).fade_in, StreamFade(ParticulaInd).fade_out)
     End If
     Exit Function
