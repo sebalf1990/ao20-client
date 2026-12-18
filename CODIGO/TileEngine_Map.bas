@@ -380,6 +380,7 @@ End Sub
 
 Public Sub RemoveFloorLight(ByVal map_x As Byte, ByVal map_y As Byte)
     On Error GoTo RemoveFloorLight_Err
+    If Not InMapBounds(map_x, map_y) Then Exit Sub
     Call LucesRedondas.Delete_Light_To_Map(map_x, map_y)
     MapData(map_x, map_y).luz.color = COLOR_EMPTY
     MapData(map_x, map_y).luz.Rango = 0
@@ -391,6 +392,7 @@ End Sub
 
 Public Sub AddFloorLight(ByVal map_x As Byte, ByVal map_y As Byte, ByRef light_color As RGBA, ByVal light_range As Integer)
     On Error GoTo AddFloorLight_Err
+    If Not InMapBounds(map_x, map_y) Then Exit Sub
     Call RemoveFloorLight(map_x, map_y)
     If light_range <= 0 Then Exit Sub
     MapData(map_x, map_y).luz.color = light_color
@@ -401,6 +403,7 @@ Public Sub AddFloorLight(ByVal map_x As Byte, ByVal map_y As Byte, ByRef light_c
     Else
         round_range = light_range - ROUND_LIGHT_RANGE_OFFSET
     End If
+    If round_range > ROUND_LIGHT_MAX_RANGE Then round_range = ROUND_LIGHT_MAX_RANGE
     Call LucesRedondas.Create_Light_To_Map(map_x, map_y, light_color, CByte(round_range))
     Exit Sub
 AddFloorLight_Err:
@@ -412,7 +415,7 @@ Public Sub AddObjectFloorLight(ByVal map_x As Byte, ByVal map_y As Byte, ByVal o
     On Error GoTo AddObjectFloorLight_Err
     Dim light_color As RGBA
     Dim light_range As Integer
-    If obj_index <= 0 Then Exit Sub
+    If obj_index <= 0 Or obj_index > UBound(ObjData) Then Exit Sub
     If ObjData(obj_index).CreaLuz = "" Then Exit Sub
     Call Long_2_RGBA(light_color, val(ReadField(2, ObjData(obj_index).CreaLuz, Asc(":"))))
     light_range = val(ReadField(1, ObjData(obj_index).CreaLuz, Asc(":")))
