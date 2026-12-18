@@ -2724,9 +2724,6 @@ Private Sub HandleObjectCreate()
     Dim y             As Byte
     Dim ObjIndex      As Integer
     Dim Amount        As Integer
-    Dim color         As RGBA
-    Dim Rango         As Byte
-    Dim id            As Long
     Dim ElementalTags As Long
     x = Reader.ReadInt8()
     y = Reader.ReadInt8()
@@ -2767,7 +2764,6 @@ Private Sub HandleObjectDelete()
     On Error GoTo HandleObjectDelete_Err
     Dim x  As Byte
     Dim y  As Byte
-    Dim id As Long
     x = Reader.ReadInt8()
     y = Reader.ReadInt8()
     If ObjData(MapData(x, y).OBJInfo.ObjIndex).CreaLuz <> "" Then
