@@ -36,6 +36,24 @@ Public ACCION3          As e_MouseAction
 Public BindKeys()       As tBindedKey
 Public BotonElegido     As Integer
 Public MacroTipoElegido As Byte
+Public Const HOTKEY_LABEL_MAX_CHARS As Integer = 4
+Public Const KEY_UNASSIGNED         As Integer = 0
+Private Const HOTKEY_LABEL_DELETE   As String = "Supr"
+Private Const HOTKEY_LABEL_INSERT   As String = "Ins"
+Private Const HOTKEY_LABEL_HOME     As String = "Ini"
+Private Const HOTKEY_LABEL_END      As String = "Fin"
+Private Const HOTKEY_LABEL_PAGEUP   As String = "RPg"
+Private Const HOTKEY_LABEL_PAGEDOWN As String = "APg"
+Private Const HOTKEY_LABEL_SPACE    As String = "Esp"
+Private Const HOTKEY_LABEL_TAB      As String = "Tab"
+Private Const HOTKEY_LABEL_BACK     As String = "Bor"
+Private Const HOTKEY_LABEL_SHIFT    As String = "Shf"
+Private Const HOTKEY_LABEL_CONTROL  As String = "Ctrl"
+Private Const HOTKEY_LABEL_ALT      As String = "Alt"
+Private Const HOTKEY_LABEL_NUMPAD   As String = "N"
+Public HotkeyLabels(HotKeyCount - 1)      As String
+Public HotkeyLabelWidths(HotKeyCount - 1) As Integer
+Private hotkeyLabelsReady                 As Boolean
 
 Public Enum e_KeyAction
     eAttack = 1
@@ -183,6 +201,7 @@ Public Sub LoadBindedKeys()
     Set defaultBinds = Nothing
     Set userBinds = Nothing
     Call WarnDuplicatedBinds
+    Call InvalidateHotkeyLabels
     Exit Sub
 
 LoadBindedKeys_Err:
@@ -271,6 +290,7 @@ Sub LoadDefaultBinds()
         BindKeys(Index).Name = BindDisplayName(BindKeys(Index).KeyCode, General_Field_Read(2, temp, ","))
     Next Index
     Set DefaultBinds = Nothing
+    Call InvalidateHotkeyLabels
     Exit Sub
 LoadDefaultBinds_Err:
     Call RegistrarError(Err.Number, Err.Description, "modBindKeys.LoadDefaultBinds", Erl)
@@ -288,11 +308,26 @@ Sub LoadDefaultBinds2()
         BindKeys(Index).Name = BindDisplayName(BindKeys(Index).KeyCode, General_Field_Read(2, temp, ","))
     Next Index
     Set DefaultBinds = Nothing
+    Call InvalidateHotkeyLabels
     Exit Sub
 LoadDefaultBinds2_Err:
     Call RegistrarError(Err.Number, Err.Description, "modBindKeys.LoadDefaultBinds2", Erl)
     Resume Next
 End Sub
+
+Private Function IsQuestPanelOpen() As Boolean
+    On Error GoTo IsQuestPanelOpen_Err
+    Dim loadedForm As Form
+    For Each loadedForm In Forms
+        If loadedForm.name = "FrmQuests" Then
+            IsQuestPanelOpen = loadedForm.visible
+            Exit Function
+        End If
+    Next loadedForm
+    Exit Function
+IsQuestPanelOpen_Err:
+    Call RegistrarError(Err.Number, Err.Description, "modBindKeys.IsQuestPanelOpen", Erl)
+End Function
 
 Public Function Accionar(ByVal KeyCode As Integer) As Boolean
     On Error GoTo Accionar_Err
@@ -310,7 +345,7 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
                     Call MainTimer.Restart(TimersIndex.AttackSpell)
                 End If
             End If
-        Case BindKeys(2).KeyCode
+        Case BindKeys(eLoot).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -322,7 +357,7 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
             Else
                 Call AddtoRichTextBox(frmMain.RecTxt, JsonLanguage.Item("MENSAJE_NO_PODES_AGARRAR_OBJETOS_MIENTRAS_COMERCIAS"), 255, 0, 32, False, False, False)
             End If
-        Case BindKeys(3).KeyCode
+        Case BindKeys(eDrop).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -334,19 +369,19 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
             Else
                 Call AddtoRichTextBox(frmMain.RecTxt, JsonLanguage.Item("MENSAJE_NO_PODES_TIRAR_OBJETOS_MIENTRAS_COMERCIAS"), 255, 0, 32, False, False, False)
             End If
-        Case BindKeys(6).KeyCode
+        Case BindKeys(eChangeSafe).keyCode
             If SeguroGame Then
                 Call AddtoRichTextBox(frmMain.RecTxt, JsonLanguage.Item("MENSAJE_DESACTIVAR_SEGURO_CON_SEG"), 255, 0, 0, True, False, False)
             Else
                 Call WriteSafeToggle
             End If
-        Case BindKeys(12).KeyCode
+        Case BindKeys(eShowOnline).keyCode
             MostrarOnline = Not MostrarOnline
-        Case BindKeys(7).KeyCode
+        Case BindKeys(eHideNames).keyCode
             Nombres = Not Nombres
-        Case BindKeys(8).KeyCode
+        Case BindKeys(ePartyToggle).keyCode
             Call WriteParyToggle
-        Case BindKeys(9).KeyCode
+        Case BindKeys(eSteal).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -354,11 +389,11 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
                 Exit Function
             End If
             Call WriteWork(eSkill.Robar)
-        Case BindKeys(18).KeyCode
+        Case BindKeys(eClanCall).keyCode
             If IntervaloPermiteLLamadaClan Then Call WriteLlamadadeClan
-        Case BindKeys(20).KeyCode
+        Case BindKeys(eClanMark).keyCode
             If IntervaloPermiteLLamadaClan Then Call WriteMarcaDeClan
-        Case BindKeys(5).KeyCode
+        Case BindKeys(eEquipItem).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -366,14 +401,14 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
                 Exit Function
             End If
             Call EquipSelectedItem
-        Case BindKeys(4).KeyCode
+        Case BindKeys(eUseItem).keyCode
             Call UseItemKey
-        Case BindKeys(10).KeyCode
+        Case BindKeys(eRefreshPosition).keyCode
             If MainTimer.Check(TimersIndex.SendRPU) Then
                 Call WriteRequestPositionUpdate
                 Beep
             End If
-        Case BindKeys(11).KeyCode
+        Case BindKeys(eHide).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -381,9 +416,9 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
                 Exit Function
             End If
             Call WriteWork(eSkill.Ocultarse)
-        Case BindKeys(19).KeyCode
+        Case BindKeys(eGameStats).keyCode
             Call SaveSetting("OPCIONES", "FPSFLAG", FPSFLAG)
-        Case BindKeys(21).KeyCode
+        Case BindKeys(eMeditate).keyCode
             If UserStats.minman = UserStats.maxman Then Exit Function
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
@@ -392,9 +427,9 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
                 Exit Function
             End If
             Call WriteMeditate
-        Case BindKeys(22).KeyCode
+        Case BindKeys(eExitGame).keyCode
             Call WriteQuit
-        Case BindKeys(23).KeyCode
+        Case BindKeys(eTaming).keyCode
             If UserStats.estado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
                     Call ShowConsoleMsg(JsonLanguage.Item("MENSAJE_ESTAS_MUERTO"), .red, .green, .blue, .bold, .italic) ' MENSAJE_ESTAS_MUERTO=¡Estás muerto!
@@ -443,13 +478,21 @@ Public Function Accionar(ByVal KeyCode As Integer) As Boolean
         Case BindKeys(e_KeyAction.eHKey20).KeyCode
             Call DoHotKey(19)
         Case BindKeys(eOpenMap).KeyCode
-            Call frmMapaGrande.CalcularPosicionMAPA
-            frmMapaGrande.Picture = LoadInterface("ventanamapa.bmp")
-            frmMapaGrande.Show , frmMain
+            If frmMapaGrande.visible Then
+                frmMapaGrande.visible = False
+            Else
+                Call frmMapaGrande.CalcularPosicionMAPA
+                frmMapaGrande.Picture = LoadInterface("ventanamapa.bmp")
+                frmMapaGrande.Show , frmMain
+            End If
         Case BindKeys(eSegResu).KeyCode
             Call WriteSeguroResu
         Case BindKeys(eQuestList).KeyCode
-            Call WriteQuestListRequest
+            If IsQuestPanelOpen() Then
+                Unload FrmQuests
+            Else
+                Call WriteQuestListRequest
+            End If
         Case BindKeys(eGroupList).KeyCode
             If FrmGrupo.visible = False Then
                 Call WriteRequestGrupo
@@ -500,6 +543,64 @@ Public Sub DoHotKey(ByVal HkSlot As Byte)
         End If
     End If
     Call WriteUseHKeySlot(HkSlot)
+End Sub
+
+Public Function GetHotkeyLabel(ByVal HkSlot As Integer) As String
+    On Error GoTo GetHotkeyLabel_Err
+    Dim bindIndex As Integer
+    ' AO20: slots 10-19 are the second bar (binds eHKey11..eHKey20, not contiguous with eHKey10)
+    If HkSlot < 10 Then
+        bindIndex = e_KeyAction.eHKey1 + HkSlot
+    Else
+        bindIndex = e_KeyAction.eHKey11 + (HkSlot - 10)
+    End If
+    Dim boundKeyCode As Integer
+    boundKeyCode = BindKeys(bindIndex).keyCode
+    If boundKeyCode = 0 Then Exit Function
+    Select Case boundKeyCode
+        Case vbKeyDelete:   GetHotkeyLabel = HOTKEY_LABEL_DELETE
+        Case vbKeyInsert:   GetHotkeyLabel = HOTKEY_LABEL_INSERT
+        Case vbKeyHome:     GetHotkeyLabel = HOTKEY_LABEL_HOME
+        Case vbKeyEnd:      GetHotkeyLabel = HOTKEY_LABEL_END
+        Case vbKeyPageUp:   GetHotkeyLabel = HOTKEY_LABEL_PAGEUP
+        Case vbKeyPageDown: GetHotkeyLabel = HOTKEY_LABEL_PAGEDOWN
+        Case vbKeySpace:    GetHotkeyLabel = HOTKEY_LABEL_SPACE
+        Case vbKeyTab:      GetHotkeyLabel = HOTKEY_LABEL_TAB
+        Case vbKeyBack:     GetHotkeyLabel = HOTKEY_LABEL_BACK
+        Case vbKeyShift:    GetHotkeyLabel = HOTKEY_LABEL_SHIFT
+        Case vbKeyControl:  GetHotkeyLabel = HOTKEY_LABEL_CONTROL
+        Case vbKeyMenu:     GetHotkeyLabel = HOTKEY_LABEL_ALT
+        Case vbKeyNumpad0 To vbKeyNumpad9
+            GetHotkeyLabel = HOTKEY_LABEL_NUMPAD & CStr(boundKeyCode - vbKeyNumpad0)
+        Case Else
+            GetHotkeyLabel = Left$(BindKeys(bindIndex).name, HOTKEY_LABEL_MAX_CHARS)
+    End Select
+    Exit Function
+GetHotkeyLabel_Err:
+    Call RegistrarError(Err.Number, Err.Description, "modBindKeys.GetHotkeyLabel", Erl)
+End Function
+
+' Llamar siempre que se modifique BindKeys (carga, defaults o guardado desde frmCustomKeys)
+Public Sub InvalidateHotkeyLabels()
+    hotkeyLabelsReady = False
+End Sub
+
+Public Sub EnsureHotkeyLabels()
+    On Error GoTo EnsureHotkeyLabels_Err
+    If hotkeyLabelsReady Then Exit Sub
+    Dim SlotIndex As Integer
+    For SlotIndex = 0 To HotKeyCount - 1
+        HotkeyLabels(SlotIndex) = GetHotkeyLabel(SlotIndex)
+        If LenB(HotkeyLabels(SlotIndex)) <> 0 Then
+            HotkeyLabelWidths(SlotIndex) = Engine_Text_Width(HotkeyLabels(SlotIndex), False, 1)
+        Else
+            HotkeyLabelWidths(SlotIndex) = 0
+        End If
+    Next SlotIndex
+    hotkeyLabelsReady = True
+    Exit Sub
+EnsureHotkeyLabels_Err:
+    Call RegistrarError(Err.Number, Err.Description, "modBindKeys.EnsureHotkeyLabels", Erl)
 End Sub
 
 Public Sub TirarItem()

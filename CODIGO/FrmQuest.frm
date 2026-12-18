@@ -350,6 +350,7 @@ Private Sub Form_Load()
     lblRepetible.Caption = JsonLanguage.Item("MENSAJE_MISION_REPETIBLE")
     ListView2.ColumnHeaders.Add , , "typeReward", 0
     txtInfoQuest.BackColor = RGB(11, 11, 11)
+    Me.KeyPreview = True
     Exit Sub
 Form_Load_Err:
     Call RegistrarError(Err.Number, Err.Description, "FrmQuests.Form_Load", Erl)
@@ -364,6 +365,18 @@ Form_Unload_Err:
     Call RegistrarError(Err.Number, Err.Description, "FrmQuests.Form_Unload", Erl)
     Resume Next
 End Sub
+
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    On Error GoTo Form_KeyUp_Err
+    If KeyCode = BindKeys(eQuestList).KeyCode Then
+        Unload Me
+    End If
+    Exit Sub
+Form_KeyUp_Err:
+    Call RegistrarError(Err.Number, Err.Description, "FrmQuests.Form_KeyUp", Erl)
+    Resume Next
+End Sub
+
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     On Error GoTo Form_MouseMove_Err
     MoverForm Me.hWnd

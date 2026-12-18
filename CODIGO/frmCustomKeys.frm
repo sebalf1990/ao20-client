@@ -28,10 +28,10 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   54
-      Left            =   195
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   119
-      Top             =   10845
+      Top             =   4440
       Width           =   1770
    End
    Begin VB.TextBox txConfig 
@@ -39,7 +39,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   39
-      Left            =   4155
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   95
       Top             =   6840
@@ -50,7 +50,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   38
-      Left            =   4155
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   93
       Top             =   6240
@@ -237,7 +237,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   21
-      Left            =   4125
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   57
       Top             =   840
@@ -248,7 +248,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   20
-      Left            =   4125
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   56
       Top             =   240
@@ -266,17 +266,17 @@ Begin VB.Form frmCustomKeys
    Begin VB.OptionButton Option2 
       Caption         =   "Moderna"
       Height          =   255
-      Left            =   4110
+      Left            =   4080
       TabIndex        =   52
-      Top             =   5040
+      Top             =   5550
       Width           =   1215
    End
    Begin VB.OptionButton Option1 
       Caption         =   "Clásica"
       Height          =   255
-      Left            =   4110
+      Left            =   4080
       TabIndex        =   51
-      Top             =   4680
+      Top             =   5190
       Width           =   1215
    End
    Begin VB.ComboBox AccionList3 
@@ -313,9 +313,9 @@ Begin VB.Form frmCustomKeys
       Caption         =   "Guardar"
       Height          =   495
       Index           =   0
-      Left            =   4080
+      Left            =   2250
       TabIndex        =   43
-      Top             =   5400
+      Top             =   10650
       Width           =   1695
    End
    Begin VB.TextBox txConfig 
@@ -625,14 +625,14 @@ Begin VB.Form frmCustomKeys
    Begin VB.Label lblSalirDel 
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
-      Caption         =   "Accion automática contra NPC"
+      Caption         =   "Accion automática (NPC)"
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   37
-      Left            =   195
+      Left            =   4080
       TabIndex        =   120
-      Top             =   10620
-      Width           =   2160
+      Top             =   4200
+      Width           =   1770
    End
    Begin VB.Label lblSalirDel 
       AutoSize        =   -1  'True
@@ -641,7 +641,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   28
-      Left            =   4155
+      Left            =   4080
       TabIndex        =   96
       Top             =   6600
       Width           =   1860
@@ -653,7 +653,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   27
-      Left            =   4155
+      Left            =   4080
       TabIndex        =   94
       Top             =   6000
       Width           =   1845
@@ -1120,7 +1120,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   20
-      Left            =   4125
+      Left            =   4080
       TabIndex        =   59
       Top             =   0
       Width           =   540
@@ -1132,7 +1132,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   19
-      Left            =   4125
+      Left            =   4080
       TabIndex        =   58
       Top             =   600
       Width           =   1005
@@ -1177,9 +1177,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   195
       Index           =   32
-      Left            =   4110
+      Left            =   4080
       TabIndex        =   50
-      Top             =   4320
+      Top             =   4800
       Width           =   1785
    End
    Begin VB.Label lblSalirDel 
@@ -1526,6 +1526,7 @@ Private Sub GuardaConfigEnVariables()
     ACCION1 = IndexToMouseAction(AccionList1.ListIndex)
     ACCION2 = IndexToMouseAction(AccionList2.ListIndex)
     ACCION3 = IndexToMouseAction(AccionList3.ListIndex)
+    Call InvalidateHotkeyLabels
     Exit Sub
 GuardaConfigEnVariables_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmCustomKeys.GuardaConfigEnVariables", Erl)
@@ -1788,6 +1789,20 @@ Private Sub txConfig_KeyUp(Index As Integer, KeyCode As Integer, Shift As Intege
     Exit Sub
 txConfig_KeyUp_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmCustomKeys.txConfig_KeyUp", Erl)
+    Resume Next
+End Sub
+
+Private Sub txConfig_MouseDown(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+    On Error GoTo txConfig_MouseDown_Err
+
+    If Button <> vbRightButton Then Exit Sub
+
+    Call Change_TempKey(Index, KEY_UNASSIGNED, vbNullString)
+
+    Exit Sub
+
+txConfig_MouseDown_Err:
+    Call RegistrarError(Err.Number, Err.Description, "frmCustomKeys.txConfig_MouseDown", Erl)
     Resume Next
 End Sub
 
