@@ -741,6 +741,7 @@
   "MENSAJE_DESCRIPCION_GUION_INVALIDO":"Les traits d'union ne sont pas autorisés dans la description.",
   "LABEL_VRAM_USAGE":"seuil de VRAM:",
   "LABEL_AMBIENT_LIGHT" : "lumière ambiante :",
+  "LABEL_QUEST_VOICE" : "Voix des quêtes",
   "LABEL_CHATMODE_NORMAL" : "Normal",
   "LABEL_CHATMODE_GLOBAL": "Mondial",
   "LABEL_CHATMODE_PRIVATE": "Privé",
