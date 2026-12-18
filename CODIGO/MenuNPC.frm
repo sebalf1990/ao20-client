@@ -175,9 +175,9 @@ Private Over As Integer
 
 Private Sub Form_Load()
     Call ModMenuTransparency.MenuTransparency_ApplyToForm(Me.hWnd)
-    OpcionLbl(0).Caption = JsonLanguage.Item("FORM_OPCION_5")
-    OpcionLbl(1).Caption = JsonLanguage.Item("FORM_OPCION_6")
-    OpcionLbl(2).Caption = JsonLanguage.Item("FORM_OPCION_7")
+    OpcionLbl(0).Caption = JsonLanguage.Item("FORM_OPCION_6")
+    OpcionLbl(1).Caption = JsonLanguage.Item("FORM_OPCION_7")
+    OpcionLbl(2).Caption = JsonLanguage.Item("FORM_OPCION_5")
     OpcionLbl(3).Caption = JsonLanguage.Item("FORM_OPCION_8")
     OpcionLbl(4).Caption = JsonLanguage.Item("FORM_OPCION_25")
     Over = -1
@@ -186,11 +186,11 @@ End Sub
 Private Sub OpcionImg_Click(Index As Integer)
     Select Case Index
         Case 0
-            Call ParseUserCommand("/QUIETO")
-        Case 1
             Call ParseUserCommand("/ACOMPAÑAR")
-        Case 2
+        Case 1
             Call ParseUserCommand("/ACOMPAÑARTODOS")
+        Case 2
+            Call ParseUserCommand("/QUIETO")
         Case 3
             If ConfirmPetRelease = 1 Then
                 PreguntaScreen = JsonLanguage.Item("MENSAJEBOX_LIBERAR_MASCOTA")

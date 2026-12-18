@@ -32,6 +32,18 @@ Public Const hotkey_render2_posY = 79
 Public Const GRH_HOTKEY_ARROW_HIDE = 19204
 Public Const GRH_HOTKEY_ARROW_SHOW = 19205
 Public Const HOTKEY_SLOT_SIZE = 32
+
+Private Type t_CursorPoint
+    x As Long
+    y As Long
+End Type
+
+Private Declare Function GetCursorPos Lib "user32" (lpPoint As t_CursorPoint) As Long
+Private Declare Function ScreenToClient Lib "user32" (ByVal hWnd As Long, lpPoint As t_CursorPoint) As Long
+
+Private Const DRAGGED_ITEM_HALF_SIZE As Long = 16
+Private Const DRAGGED_ITEM_ALPHA     As Long = 200
+
 Public Sub RenderWalkableMapLayers(ByVal minX As Integer, ByVal maxX As Integer, _
                                    ByVal minY As Integer, ByVal maxY As Integer, _
                                    ByVal startX As Integer, ByVal startY As Integer)
@@ -512,12 +524,16 @@ Sub RenderScreen(ByVal center_x As Integer, _
                                     Else
                                         Call RGBAList(TempColor, .color.R, .color.G, .color.B, .color.A)
                                     End If
+                                    If .slideY > .offset.y Then
+                                        .slideY = .slideY - DIALOG_EFFECT_SLIDE_SPEED * timerTicksPerFrame
+                                        If .slideY < .offset.y Then .slideY = .offset.y
+                                    End If
                                     If .Animated Then
                                         Engine_Text_Render_Efect 0, .text, screenX + 16 - Int(Engine_Text_Width(.text, False) * 0.5) + .offset.x, screenY - Engine_Text_Height( _
-                                                .text, False) + .offset.y - DialogTime * 0.025, TempColor, 1, False
+                                                .text, False) + .slideY - DialogTime * 0.025, TempColor, 1, False
                                     Else
                                         Engine_Text_Render_Efect 0, .text, screenX + 16 - Int(Engine_Text_Width(.text, False) * 0.5) + .offset.x, screenY - Engine_Text_Height( _
-                                                .text, False) + .offset.y, TempColor, 1, False
+                                                .text, False) + .slideY, TempColor, 1, False
                                     End If
                                 End If
                             End If
@@ -591,6 +607,7 @@ Sub RenderScreen(ByVal center_x As Integer, _
             End If
         End If
     End If
+    Call DrawInventoryDraggedItem
 #If DEBUGGING = 1 Then
     If EsGM And IsSet(FeatureToggles, eShowGmDebugData) And Len(g_debug_click_info) > 0 Then
         Dim dbgLines() As String
@@ -840,4 +857,22 @@ Private Sub RenderAutoCombatIndicator()
     Exit Sub
 RenderAutoCombatIndicator_Err:
     Call RegistrarError(Err.Number, Err.Description, "TileEngine_RenderScreen.RenderAutoCombatIndicator", Erl)
+End Sub
+
+Private Sub DrawInventoryDraggedItem()
+    On Error GoTo DrawInventoryDraggedItem_Err
+    Dim draggedGrhIndex As Long
+    Dim cursorPoint     As t_CursorPoint
+    Dim draggedColor(3) As RGBA
+    If gDragState.active Then Exit Sub
+    If frmMain.Inventario Is Nothing Then Exit Sub
+    draggedGrhIndex = frmMain.Inventario.draggedGrhIndex
+    If draggedGrhIndex <= 0 Then Exit Sub
+    Call GetCursorPos(cursorPoint)
+    Call ScreenToClient(frmMain.renderer.hWnd, cursorPoint)
+    Call RGBAList(draggedColor, 255, 255, 255, DRAGGED_ITEM_ALPHA)
+    Call Draw_GrhColor(draggedGrhIndex, cursorPoint.x - DRAGGED_ITEM_HALF_SIZE, cursorPoint.y - DRAGGED_ITEM_HALF_SIZE, draggedColor)
+    Exit Sub
+DrawInventoryDraggedItem_Err:
+    Call RegistrarError(Err.Number, Err.Description, "TileEngine_RenderScreen.DrawInventoryDraggedItem", Erl)
 End Sub
