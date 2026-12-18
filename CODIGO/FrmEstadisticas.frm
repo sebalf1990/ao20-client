@@ -1545,10 +1545,10 @@ Private Sub lblWiki_Click()
     On Error GoTo lblWiki_Click_Err
     
     If MapDat.Seguro = 1 Then
-        ShellExecute Me.hWnd, "open", "https://www.argentumonline.com.ar/wiki/guia-general/skills-clases", "", "", 0
+        ShellExecute Me.hWnd, "open", WEB_URL_SKILLS_HELP, "", "", 0
     Else
         If MsgBox(JsonLanguage.Item("MENSAJE_PAGINA_WEB_YESNO"), vbYesNo, JsonLanguage.Item("MENSAJE_PAGINA_WEB")) = vbYes Then
-            ShellExecute Me.hWnd, "open", "https://www.argentumonline.com.ar/wiki/guia-general/skills-clases", "", "", 0
+            ShellExecute Me.hWnd, "open", WEB_URL_SKILLS_HELP, "", "", 0
         End If
     End If
     Exit Sub
@@ -1587,6 +1587,7 @@ Private Sub LoadToolTips()
     On Error GoTo LoadToolTips_Err
     frmEstadisticas.lblWarning.Caption = JsonLanguage.Item("MENSAJE_ADVERTENCIA_SKILLS")
     frmEstadisticas.lblWiki.Caption = JsonLanguage.Item("MENSAJE_VER_WIKI_SKILLS")
+    ' Liderazgo y Navegacion no llevan tooltip: su fila esta oculta (plan 15.002, 7bd492b).
     frmEstadisticas.lblMagia.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_MAGIA")
     frmEstadisticas.lblMeditar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_MEDITAR")
     frmEstadisticas.lblResistenciaMagica.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_RESISTENCIA_MAGICA")
@@ -1597,7 +1598,6 @@ Private Sub LoadToolTips()
     frmEstadisticas.lblArmasDistancia.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_ARMAS_DISTANCIA")
     frmEstadisticas.lblCombateConDagas.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_COMBATE_CON_DAGAS")
     frmEstadisticas.lblRobar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_ROBAR")
-    frmEstadisticas.lblLiderazgo.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_LIDERAZGO")
     frmEstadisticas.lblTalar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_TALAR")
     frmEstadisticas.lblPescar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_PESCAR")
     frmEstadisticas.lblMinar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_MINAR")
@@ -1609,7 +1609,6 @@ Private Sub LoadToolTips()
     frmEstadisticas.lblOcultar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_OCULTAR")
     frmEstadisticas.lblComercio.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_COMERCIO")
     frmEstadisticas.lblDomar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_DOMAR")
-    frmEstadisticas.lblNavegar.ToolTipText = JsonLanguage.Item("TOOLTIP_SKILL_NAVEGAR")
     Exit Sub
 LoadToolTips_Err:
     Call RegistrarError(Err.Number, Err.Description, "frmEstadisticas.LoadToolTips", Erl)

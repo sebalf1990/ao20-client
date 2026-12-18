@@ -1238,6 +1238,9 @@ Public Const WEB_URL_ACCOUNT_REGISTER As String = "https://nuevaeticaao.com/regi
 Public Const WEB_URL_PASSWORD_RECOVER As String = "https://nuevaeticaao.com/recuperar"
 ' Reporte de bugs (plan release-apertura E1): lo abre el boton de FrmGmAyuda.
 Public Const WEB_URL_BUG_REPORT As String = "https://nuevaeticaao.com/reportar-bug"
+' Link de la ventana de skills (lote E5-10c): el oficial apunta a su wiki; la web propia no tiene
+' todavia una pagina de habilidades, asi que va a la raiz.
+Public Const WEB_URL_SKILLS_HELP As String = "https://nuevaeticaao.com/"
 ' Discord de la comunidad: invitacion y rectangulo (en pixeles, relativo a FrmLogear) del icono de la
 ' ventana de login. FrmLogear.Form_Load coloca el control imgDiscord con estas constantes: dibujo, zona de
 ' clic y tooltip son el mismo rectangulo. Lo verifica d69_verify.py.
