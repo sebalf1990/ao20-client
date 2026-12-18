@@ -237,7 +237,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   21
-      Left            =   4125
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   57
       Top             =   840
@@ -248,7 +248,7 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00000000&
       Height          =   300
       Index           =   20
-      Left            =   4125
+      Left            =   4080
       Locked          =   -1  'True
       TabIndex        =   56
       Top             =   240
