@@ -741,6 +741,11 @@ Sub DoPasosFx(ByVal charindex As Integer)
             ElseIf MapData(.Pos.x, .Pos.y).Graphic(1).GrhIndex > 0 Then
                 Dim FileNum As Long: FileNum = GrhData(MapData(.Pos.x, .Pos.y).Graphic(1).GrhIndex).FileNum
                 TerrenoDePaso = GetTerrenoDePaso(FileNum, GetWalkableOverlayGraphic(.Pos.x, .Pos.y))
+                ' E7-6: the official 3d76a320 drops this rule. We keep it as the fallback for bodies without
+                ' StepSound1/StepSound2 in cuerpos.dat, so without that data the steps sound exactly as before.
+                If .Speeding > 1.2 And TerrenoDePaso = CONST_PISO Then
+                    TerrenoDePaso = CONST_CABALLO
+                End If
             Else
                 TerrenoDePaso = CONST_PISO
             End If
