@@ -1284,6 +1284,7 @@ Public Sub CargarIndicesOBJ()
     NumLocaleMsg = val(Leer.GetValue("INIT", "NumLocaleMsg"))
     NumQuest = val(Leer.GetValue("INIT", "NUMQUESTS"))
     NumSug = val(Leer.GetValue("INIT", "NUMSUGERENCIAS"))
+    DataVersion = val(Leer.GetValue("INIT", "DATAVERSION"))
     ReDim ObjData(0 To NumOBJs) As ObjDatas
     ReDim NpcData(0 To NumNpcs) As NpcDatas
     ReDim HechizoData(0 To NumHechizos) As HechizoDatas

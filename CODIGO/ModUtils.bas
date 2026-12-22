@@ -185,6 +185,8 @@ Public NumHechizos    As Integer
 Public NumLocaleMsg   As Integer
 Public NumQuest       As Integer
 Public NumSug         As Integer
+' [INIT] DATAVERSION of the loaded localindex; sent at login so the server can reject outdated data.
+Public DataVersion    As Long
 Public Sugerencia()   As String
 
 Public Type tQuestNpc

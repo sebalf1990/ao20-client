@@ -256,6 +256,7 @@ Public Sub WriteLoginAccount()
     Call Writer.WriteInt16(ClientPacketID.eLoginAccount)
     Call Writer.WriteString8(CuentaEmail)
     Call Writer.WriteString8(CuentaPassword)
+    Call Writer.WriteInt32(DataVersion)
     Call modNetwork.send(Writer)
     '<EhFooter>
     Exit Sub
